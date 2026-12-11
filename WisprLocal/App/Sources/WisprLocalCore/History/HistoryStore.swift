@@ -158,6 +158,8 @@ public struct HistoryEntry: Codable, Sendable, Equatable, Identifiable {
     public var pasteRetried: Bool?
     public var pasteRestoreDelayMs: Double?
     public var pasteModifierWaitMs: Double?
+    /// Only for waits of 100 ms or more or a stale session Fn: flag names per source, never content (`PasteKeystroke.modifierSnapshot`).
+    public var pasteModifierWaitFlags: String?
     /// The recording app’s bundle build version.
     public var build: String?
     /// Per-app style applied as the last pass ("formal", "casual", "veryCasual", "code"); nil = none.
@@ -191,7 +193,7 @@ extension HistoryEntry {
              insertionStrategy, outcome, note, cleanupVerdict, cleanupCandidate, cleanupSpanVerdicts, cleanupModelMs, llmChangedWords, snippetTrigger, join,
              rawWordCount, language, voiceProcessingActive, zeroFraction, maxZeroRunMs, warmStart,
              inputLevelDBFS, noiseFloorDBFS, micMode, pasteVerified, pasteRetried, pasteRestoreDelayMs,
-             style, backtrackApplied, contextSnaps, pasteModifierWaitMs, build
+             style, backtrackApplied, contextSnaps, pasteModifierWaitMs, pasteModifierWaitFlags, build
     }
 
     /// `decoder.userInfo` key: the raw bytes of the line being decoded. A line without an `id`
@@ -245,6 +247,7 @@ extension HistoryEntry {
         micMode = try c.decodeIfPresent(String.self, forKey: .micMode)
         pasteVerified = try c.decodeIfPresent(Bool.self, forKey: .pasteVerified)
         pasteModifierWaitMs = try c.decodeIfPresent(Double.self, forKey: .pasteModifierWaitMs)
+        pasteModifierWaitFlags = try c.decodeIfPresent(String.self, forKey: .pasteModifierWaitFlags)
         build = try c.decodeIfPresent(String.self, forKey: .build)
         pasteRetried = try c.decodeIfPresent(Bool.self, forKey: .pasteRetried)
         pasteRestoreDelayMs = try c.decodeIfPresent(Double.self, forKey: .pasteRestoreDelayMs)

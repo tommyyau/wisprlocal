@@ -16,9 +16,11 @@ import Testing
     func autoSendIgnoresOnlyShift(autoSend: Bool, shiftHeld: Bool) async {
         let state = State(), clock = ManualClock()
         let flags: CGEventFlags = shiftHeld ? .maskShift : .maskControl
+        let sample = PasteKeystroke.ModifierSample(hid: flags, session: flags, monitorFnDown: false)
         let paste = PasteInserter(pasteboard: NSPasteboardShim.make(), restoreDelay: .zero,
                                  postPaste: { state.posts += 1 }, clock: clock,
-                                 modifiersHeld: { PasteKeystroke.conflictingModifiersHeld(flags, ignoring: $0) })
+                                 modifiersHeld: { PasteKeystroke.conflictingModifiersHeld(flags, ignoring: $0) },
+                                 modifierDiagnostic: { sample })
         let history = MemoryHistory()
         let pipeline = DictationPipeline(audio: FakeAudio(), trimmer: FakeTrimmer(), transcriber: FakeTranscriber(text: "Hello there."),
                                          dictionary: tempDictionary(), cleaner: nil,
@@ -42,6 +44,8 @@ import Testing
         #expect(entry.outcome == .inserted)
         #expect(history.entries.last?.pasteModifierWaitMs == (shouldWait ? 1_500 : 0))
         #expect(history.entries.last?.build == "123")
+        let text = sample.text
+        #expect(history.entries.last?.pasteModifierWaitFlags == (shouldWait ? "start:\(text)|end:\(text)" : nil))
     }
 
     @Test func ignoredShiftDoesNotMaskOtherPhysicalModifiers() {
@@ -50,6 +54,83 @@ import Testing
         for flag: CGEventFlags in [.maskSecondaryFn, .maskControl, .maskAlternate] {
             #expect(PasteKeystroke.conflictingModifiersHeld([.maskShift, flag], ignoring: .maskShift))
         }
+    }
+
+    @Test func staleSessionFnDoesNotBlockButHardwareFnDoes() {
+        #expect(!PasteKeystroke.modifiersHeld(hid: [], session: .maskSecondaryFn, ignoring: []))
+        #expect(PasteKeystroke.modifiersHeld(hid: .maskSecondaryFn, session: [], ignoring: []))
+    }
+
+    @Test(arguments: [CGEventFlags.maskShift, .maskControl, .maskAlternate])
+    func shiftControlOptionCountFromEitherSource(flag: CGEventFlags) {
+        #expect(PasteKeystroke.modifiersHeld(hid: [], session: flag, ignoring: []))
+        #expect(PasteKeystroke.modifiersHeld(hid: flag, session: [], ignoring: []))
+    }
+
+    @Test func ignoredShiftIsIgnoredFromEitherSourceAndNothingElse() {
+        #expect(!PasteKeystroke.modifiersHeld(hid: .maskShift, session: [], ignoring: .maskShift))
+        #expect(!PasteKeystroke.modifiersHeld(hid: [], session: .maskShift, ignoring: .maskShift))
+        for flag: CGEventFlags in [.maskSecondaryFn, .maskControl, .maskAlternate] {
+            #expect(PasteKeystroke.modifiersHeld(hid: [.maskShift, flag], session: [], ignoring: .maskShift))
+        }
+        #expect(PasteKeystroke.modifiersHeld(hid: .maskShift, session: .maskControl, ignoring: .maskShift))
+    }
+
+    @Test func modifierSnapshotFormatting() {
+        #expect(PasteKeystroke.modifierSnapshot(hid: [], session: [], monitorFnDown: false) == "hid=-;session=-;monitor=false")
+        #expect(PasteKeystroke.modifierSnapshot(hid: [], session: .maskSecondaryFn, monitorFnDown: false) == "hid=-;session=fn;monitor=false")
+        #expect(PasteKeystroke.modifierSnapshot(hid: [.maskAlternate, .maskShift, .maskSecondaryFn, .maskControl],
+                                                session: [.maskCommand, .maskShift], monitorFnDown: true)
+                == "hid=fn+shift+ctrl+alt;session=shift;monitor=true")
+    }
+
+    @Test func staleSessionFnDecision() {
+        #expect(PasteKeystroke.staleSessionFn(hid: [], session: .maskSecondaryFn))
+        #expect(PasteKeystroke.staleSessionFn(hid: .maskShift, session: [.maskSecondaryFn, .maskShift]))
+        #expect(!PasteKeystroke.staleSessionFn(hid: .maskSecondaryFn, session: .maskSecondaryFn))
+        #expect(!PasteKeystroke.staleSessionFn(hid: .maskSecondaryFn, session: []))
+        #expect(!PasteKeystroke.staleSessionFn(hid: [], session: []))
+        #expect(!PasteKeystroke.staleSessionFn(hid: [], session: .maskShift))
+    }
+
+    @Test(arguments: [true, false])
+    func inserterRecordsFlagsOnlyForLongWaits(waits: Bool) async {
+        let clock = ManualClock()
+        final class State: @unchecked Sendable { var held = false; var samples = 0 }
+        let state = State()
+        state.held = waits
+        let paste = PasteInserter(pasteboard: NSPasteboardShim.make(), restoreDelay: .zero, postPaste: {}, clock: clock,
+                                 modifiersHeld: { _ in state.held },
+                                 modifierDiagnostic: { state.samples += 1; return .init(hid: [], session: .maskSecondaryFn, monitorFnDown: false) })
+        let task = Task { try await paste.insert("Hello there.") }
+        if waits {
+            await waitForTest("waiting") { clock.sleeperCount > 0 }
+            state.held = false
+            await clock.advance(by: .milliseconds(200))
+        }
+        try? await task.value
+        let report = paste.lastPasteReport
+        if waits {
+            #expect(report?.modifierWaitFlags == "start:hid=-;session=fn;monitor=false|end:hid=-;session=fn;monitor=false")
+            #expect(state.samples == 2)
+        } else {
+            // No wait, but the stale session Fn is recorded (start only).
+            #expect(report?.modifierWaitFlags == "start:hid=-;session=fn;monitor=false")
+            #expect(state.samples == 1)
+        }
+    }
+
+    @Test(arguments: [
+        (CGEventFlags(), CGEventFlags(), String?.none),
+        (CGEventFlags.maskSecondaryFn, CGEventFlags.maskSecondaryFn, String?.none),
+        (CGEventFlags(), CGEventFlags.maskSecondaryFn, "start:hid=-;session=fn;monitor=false"),
+    ])
+    func noWaitRecordsOnlyStaleSessionFn(hid: CGEventFlags, session: CGEventFlags, expected: String?) async {
+        let paste = PasteInserter(pasteboard: NSPasteboardShim.make(), restoreDelay: .zero, postPaste: {}, clock: ManualClock(),
+                                 modifiersHeld: { _ in false },
+                                 modifierDiagnostic: { .init(hid: hid, session: session, monitorFnDown: false) })
+        try? await paste.insert("Hello there.")
+        #expect(paste.lastPasteReport?.modifierWaitFlags == expected)
     }
 
     @Test(arguments: ["focus", "secure", "conflict", "cancel"])

@@ -297,6 +297,11 @@ final class AppController {
         if let paste = inserter.paste as? PasteInserter {
             let hotkey = self.hotkey
             paste.modifiersHeld = { ignoring in PasteKeystroke.physicalModifiersHeld(ignoring: ignoring) || hotkey.isFnDown }
+            paste.modifierDiagnostic = {
+                PasteKeystroke.ModifierSample(hid: CGEventSource.flagsState(.hidSystemState),
+                                              session: CGEventSource.flagsState(.combinedSessionState),
+                                              monitorFnDown: hotkey.isFnDown)
+            }
         }
         conveniences = Conveniences(app: self, settings: convenienceSettings)
         conveniences.install()

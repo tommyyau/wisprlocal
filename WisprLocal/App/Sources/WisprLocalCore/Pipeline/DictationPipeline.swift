@@ -1090,6 +1090,7 @@ public final class DictationPipeline {
             if let report {
                 entry.pasteVerified = report.verified
                 entry.pasteModifierWaitMs = ms(report.modifierWait)
+                entry.pasteModifierWaitFlags = report.modifierWaitFlags
                 entry.pasteRetried = report.retried
                 entry.pasteRestoreDelayMs = ms(report.restoreDelay)
             }

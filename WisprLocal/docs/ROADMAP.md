@@ -26,6 +26,7 @@ Items the v1.0 release review scheduled for after release. IDs refer to that rev
 - [ ] Recognition takes ~200 ms longer for recordings of about 5.5-10.5 s in the live app than in a bare decode; find the cause.
 - [ ] Review the per-recording FM session prewarm now that most dictations skip the model.
 - [ ] Re-measure cold-start rate before shortening the mic readiness window.
+- [ ] Check paste waits for modifiers with `WisprLocalReplay --latency-report` over enough real dictations, to see whether the intermittent 1.5 s stall is gone after the session-Fn fix; `pasteModifierWaitFlags` in history shows which source reported the modifier.
 - [ ] **PERF-4** Delete the unread `pipeline.level` / `lastEntry` and the per-buffer main-actor Tasks (parity 100 %).
 - [ ] **PERF-5** Incremental history append from `onEntry` and tail-read for `readRecent`.
 - [x] **PERF-5 (stats)** Cached incremental stats in `InsightsCalculator`.

@@ -71,7 +71,7 @@ In October 2026 the project was rebuilt as WisprLocal, a native Swift menu-bar a
 - **Personal dictionary**: fix names and jargon the model mishears (ships with "Wispr Flow" and "Tailscale" fixes). Dictionary words also pull close-sounding words that aren't English words to their spelling ("kuber netties" becomes "Kubernetes"; "cloud" never becomes "Claude").
 - **Learns from your corrections**: retype something WisprLocal misheard and the indicator asks "Always write “kuber netties” as “Kubernetes”?"; **Add** puts the word in your dictionary and adds that rewrite (or it adds both automatically, or never; Settings › Writing). Ordinary English words, weekdays and numbers are never learned. Words you delete are never suggested again unless you add them back yourself. In apps that hide their text, use **Fix a Word…** in History.
 - **Names from the text around your cursor** (opt-in, off by default): spells "Shaun" right when Shaun is in the email thread, and `getUserById` when it's in your editor. Read at the start of a dictation, kept in memory for that dictation only, subject to macOS secure input, your editable Never read list and banking-app category exclusions (which do not recognise every banking website).
-- **Optional AI formatting** with Apple's on-device Foundation Models, behind a word-for-word guard requiring equal normalised word-token sequences plus case/layout checks. Prompt-injection resistance is tested, not absolute; see the [test report](WisprLocal/docs/TEST_REPORT.md#known-limitations-round-8-low-items-accepted-for-v1). Off by default.
+- **Optional on-device AI cleanup** with Apple's Foundation Models (Light and Medium, **Use on-device AI**), used only for short dictations with a repeated phrase or an explicit retraction (see below), with every change validated against your original words. Prompt-injection resistance is tested, not absolute; see the [test report](WisprLocal/docs/TEST_REPORT.md#known-limitations-round-8-low-items-accepted-for-v1).
 - **History** of your dictations, stored locally, with delete and Clear All.
 - **Insights**: usage and estimated time saved against typing at 40 wpm, based on the recorded speech and only inserted, non-empty dictations.
 - **Noise reduction** using Apple's voice processing, for fans, hum and general noise (off by default: it can cut out quiet speech in very loud places, so try Check your microphone first; competing voices are what the Noisy room model is for).
@@ -85,7 +85,7 @@ Choose **Verbatim**, **Light** (default) or **Medium** in Settings › Writing. 
 
 - It needs Apple Intelligence turned on in System Settings, and macOS must have finished downloading its model. Settings › Writing shows whether it is ready when AI formatting is on. Until then WisprLocal uses the built-in rules.
 - When text is confidently recognised as another language and has at least three words, it is typed as heard, with dictionary replacements. Short or uncertain text gets English cleanup.
-- A guard checks every result. If the model changed your words, the result is discarded and the rule-based text is typed instead. History shows "rules" for those.
+- Every model result is checked against your original words. Changes that are not safe are restored, and if the model fails or times out the rule-based text is typed instead. History shows "rules" for those.
 
 ## Which model should I use?
 
@@ -192,7 +192,7 @@ The first `swift build` downloads the FluidAudio package from GitHub, plus a pre
 
 Built and tested with Xcode 27 (Swift 6.4) locally and with Xcode 26.6 (Swift 6.3) in CI, both on macOS 26. The package declares swift-tools 6.2; Swift 6.2 itself is untested. To choose which models are bundled, set `BUNDLE_MODELS` (default `v2,ultra`); each is pinned to an exact revision (v2 `ee09c569f73759e6d44c9bd16766f477b2b36d39`, Ultra `95eaa59a39d4394f047a4dc5cce480388a60d1b6`).
 
-To debug a misrecognition, keep Settings › Privacy › "Keep last 20 recordings (on this Mac)" on (the default), then replay a clip offline with `swift run WisprLocalReplay <clip.wav>`. To compare both models on your own voice, use the app for a day with recordings on and run `swift run -c release WisprLocalReplay --compare-all`. It re-transcribes every saved clip with both models, side by side, and summarises the differences (split by voice processing on/off). `--bench-switch` times model switching.
+To debug a misrecognition, keep Settings › Privacy › "Keep last 20 recordings (on this Mac)" on (the default), then replay a clip offline with `swift run WisprLocalReplay <clip.wav>`. To compare both models on your own voice, use the app for a day with recordings on and run `swift run -c release WisprLocalReplay --compare-all`. It re-transcribes every saved clip with both models, side by side, and summarises the differences (split by voice processing on/off). `--bench-switch` times model switching. `swift run WisprLocalReplay --latency-report [path]` prints one row per ISO week from your local history file (or the file at `path`): release-to-text percentiles, per-stage medians, the share of dictations where the model ran, changed words or timed out, inserts over 1 s and paste waits over 100 ms for modifiers. Only aggregates are printed.
 
 More answers (troubleshooting, permissions and uninstalling) are in [INSTALL.md](WisprLocal/docs/INSTALL.md).
 
@@ -222,7 +222,7 @@ Click into the text field you want to use before recording. Hold 🌐 while you 
 | **Esc** while recording or processing, before the paste | Cancel: nothing is typed (over 30 s, press Esc twice) |
 | **Triple-tap 🌐 to cancel** while recording hands-free | Discard the current dictation: nothing is typed |
 | **⌃⌥⌘V** (Control–Option–Command–V) in a text field | Paste the most recent dictation's text from this session, including after an app switch or a failed paste |
-| Hold **Shift** as you let go of 🌐 | Press Return after the paste, to send a chat message (not in remote mode or while macOS secure input is enabled) |
+| Hold **Shift** as you let go of 🌐 | Press Return after the paste, to send a chat message (not in remote mode or while macOS secure input is enabled). The paste does not wait for that Shift to be released |
 | Say **"scratch that"** as a separate sentence in English | Remove everything you said before it in the current dictation |
 | Say **"new line"** / **"new paragraph"** as separate commands in English | Insert a line break / a blank line |
 | Say a **snippet trigger** on its own | Type the whole snippet |
@@ -279,7 +279,7 @@ All figures come from the [test report](WisprLocal/docs/TEST_REPORT.md), measure
 | Release-to-text, Parakeet Ultra, fixture clip, release build | 75 ms median, measured after the capture tail ends (the tail is adaptive, 150-400 ms: it stops after 120 ms of silence; the 75 ms profile predates it and excluded the then-fixed 200 ms tail). AI formatting skipped on already-clean text |
 | Speech engine memory (peak RSS, benchmark process) | v2 172 MB, Ultra 231-259 MB. Only the active model is loaded |
 | Stability | Ultra 15-minute soak: 9,004 calls, 0 hangs, 0 errors. v2: 500 calls, 0 hangs, 0 errors |
-| Automated tests | 911 tests in 157 suites passed on 2026-10-05 (network-denied run: 911 passed; socket-dependent and opt-in tests are skipped) ([current inventory](WisprLocal/App/scripts/test_inventory.sh)) |
+| Automated tests | 1005 tests in 173 suites passed on 2026-12-11 (network-denied run: 1005 passed; socket-dependent and opt-in tests are skipped) ([current inventory](WisprLocal/App/scripts/test_inventory.sh)) |
 
 Honest limits: the maintainer confirmed basic dictation on a 1.0.0 build from 2026-10-05, before the final pre-publication fixes on 2026-10-05; the detailed manual GUI checklist remains unchecked and the two-Mac remote run is still pending. Every accuracy number used **synthetic voices** (macOS `say`) on small test sets, so real-world error rates will differ, probably upward. Only one machine was measured; M1-class Macs are expected to be slower. Real-voice and older-Mac results will be added as they are measured.
 

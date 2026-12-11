@@ -4,9 +4,14 @@ All notable changes to WisprLocal are recorded here. The format follows [Keep a 
 
 ## Unreleased
 
-- Paste immediately when Shift is the only modifier held for auto-send. Keep the existing wait for Globe/Fn, Control and Option.
 - On-device AI cleanup runs only when the rule-based text is under 50 words and still contains an immediate repeated phrase or an explicit retraction such as “I mean”, “or rather”, “no wait” or “scratch that”. Otherwise the app uses the rule-based text with no model wait.
-- Record whether AI projection changed words, how long paste waited for modifiers and which app build produced the entry.
+
+- Paste immediately when Shift is the only modifier held for auto-send. Keep the existing wait (up to 1.5 s) for Globe/Fn, Control and Option.
+
+- Ignore a Globe/Fn bit that only the session-level modifier state reports when the paste waits for modifiers to be released: Fn now counts only from the hardware state, or from the app's own Globe state. Shift, Control and Option still count from either source. This targets an intermittent full 1.5 s wait before paste; it is covered by unit and pipeline tests, and its effect in real use has not yet been measured over enough dictations.
+
+- Record whether AI projection changed words, how long paste waited for modifiers and which app build produced the entry. When the wait is 100 ms or longer, or a stale session Fn is seen, also record which source reported which modifier (flag names only) in the optional history field `pasteModifierWaitFlags`.
+
 - Add `swift run WisprLocalReplay --latency-report [path]` for weekly latency and cleanup metrics from local history.
 
 - Shorten microphone readiness after dictation to 30 seconds. Keep the 300 ms pre-roll and warm-start path, and stop the mic and clear the buffer when the window expires.

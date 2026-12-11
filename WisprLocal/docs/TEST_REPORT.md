@@ -2,7 +2,20 @@
 
 WisprLocal (formerly WisprLite) is a native macOS 26 dictation app with local speech recognition, cleanup, learning and history, an independent alternative to Wispr Flow: hold Globe/Fn, speak, and cleaned-up text appears at the cursor. This report consolidates every spike, benchmark, review round and automated test behind the design. S1, S1b and S4 measurements come from committed results files; P1, P2 and P2.1 measurements and review counts come from the task document, rather than committed raw results. Where a figure was not measured, it says so.
 
-Snapshot date: 2026-10-02. Last updated: 2026-10-11. Latest release test record: 950 tests in 163 suites passed with installed models required. Dated sections distinguish automated checks from physical-device and manual acceptance checks.
+Snapshot date: 2026-10-02. Last updated: 2026-12-11. Latest automated test record: 1005 tests in 173 suites passed on 2026-12-11, normally and with network access denied (see the 2026-12-11 section). Dated sections distinguish automated checks from physical-device and manual acceptance checks.
+
+## Gated AI cleanup and paste modifier wait — 2026-12-11
+
+Covers two changes: on-device AI cleanup now runs only when the rule-based text is under 50 words and contains an immediate repeated phrase or an explicit retraction (`SelfCorrectionCue`), and the paste no longer waits when Shift is the only modifier held for auto-send. The working-tree change after that treats Fn as held only when the hardware state reports it (Shift, Control and Option still count from either source, and the app's own Globe state is still honoured), and adds the optional history field `pasteModifierWaitFlags`. History entries also record `llmChangedWords`, `pasteModifierWaitMs` and the app build, `WisprLocalReplay --latency-report` summarises them, and microphone readiness is 30 s.
+
+Automated results on 2026-12-11, from the working tree including the uncommitted modifier-wait change:
+
+- `scripts/test_inventory.sh --total`: **1005 tests / 173 suites**.
+- `swift test`: **1005 tests in 173 suites passed**; the 9 opt-in tests were skipped.
+- `WISPRLOCAL_REQUIRE_MODELS=1 scripts/test_offline.sh` (network denied, installed models required): **1005 tests in 173 suites passed**; socket-dependent and opt-in tests were skipped.
+- New coverage: Fn from the hardware versus the session state, Shift/Control/Option from either source, the ignored auto-send Shift, the flag-name format, when `pasteModifierWaitFlags` is recorded (waits of 100 ms or more, or a stale session Fn) and that older history lines still decode.
+
+Not shown by this report: the intermittent full 1.5 s wait before paste has unit and pipeline tests for the change, but its effect in real use has not been measured over enough dictations, so it is not confirmed fixed, and a stale session Fn as the cause is not confirmed. `pasteModifierWaitFlags` and `--latency-report` exist to check this. The manual checklist and the live UI/paste check of the gated cleanup remain pending, no build was installed for this entry, and the earlier dated test counts in this report are historical.
 
 ## Cold-start investigation and raw-capture baseline — 2026-10-31
 
@@ -109,7 +122,7 @@ Code review: `IdleInputPolicy` releases Bluetooth input engines at rest without 
 | AI cleanup latency (Foundation Models) | Synthetic corpus, prewarmed: p50 413 ms, p95 1,576 ms, max 3,005 ms (n=40). Production cleaner re-run: S3 model p50 312 ms / p95 1,532 ms; realistic input p50 264 ms / p95 365 ms | P2 notes, P2.1 re-run |
 | Warm release-to-insert (Parakeet Ultra, fixture, release build) | **558 ms → 75 ms p50** (p95 682 → 78 ms) after skipping the model on already-clean text | P2.1 profile (Section 6.6) |
 | Cleanup safety | The guard rejected the two tested injection cases; resistance is tested, not absolute (see Known limitations) | Section 6 |
-| Automated tests | **936 tests in 160 suites passed on 2026-10-08 (network-denied run: 936 passed; socket-dependent and opt-in tests are skipped)** (`scripts/test_offline.sh`); `scripts/test_inventory.sh` prints the current inventory | Section 9 |
+| Automated tests | **1005 tests in 173 suites passed on 2026-12-11 (network-denied run: 1005 passed; socket-dependent and opt-in tests are skipped)** (`scripts/test_offline.sh`); `scripts/test_inventory.sh` prints the current inventory | Section 9 |
 | Network use at runtime | Remote Macs bridge only (Network.framework), allow-listed | S1, S1b, `test_offline.sh` |
 
 ## 2. Test environment and honest limits

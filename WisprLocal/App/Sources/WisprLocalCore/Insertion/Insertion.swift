@@ -213,6 +213,11 @@ public struct InsertReport: Sendable, Equatable {
     public var afterPost: Duration = .zero
     /// Wall time spent waiting for physical modifiers before posting.
     public var modifierWait: Duration = .zero
+    /// Only when the modifier wait lasted 100 ms or longer (or the start sample showed a stale
+    /// session Fn, start part only): which source (hardware / session /
+    /// the app's Globe monitor) reported which conflicting modifier at the start and end of the
+    /// wait. Flag names only, never content (`PasteKeystroke.modifierSnapshot`).
+    public var modifierWaitFlags: String?
 }
 
 extension TextInserter {
@@ -345,10 +350,45 @@ public enum PasteKeystroke {
         for e in evs { e.post(tap: .cghidEventTap) }
     }
 
-    /// Physical modifier state right now (hardware ∪ session).
+    /// Physical modifier state right now (hardware ∪ session, Fn from hardware only).
     @MainActor public static func physicalModifiersHeld(ignoring: CGEventFlags = []) -> Bool {
-        let f = CGEventSource.flagsState(.hidSystemState).union(CGEventSource.flagsState(.combinedSessionState))
-        return conflictingModifiersHeld(f, ignoring: ignoring)
+        modifiersHeld(hid: CGEventSource.flagsState(.hidSystemState),
+                      session: CGEventSource.flagsState(.combinedSessionState), ignoring: ignoring)
+    }
+
+    /// The app's event tap consumes the Fn flagsChanged events, so the session state can keep a
+    /// stale Fn bit after the key is up (seen as a full 1.5 s paste wait). Fn therefore counts
+    /// only when the hardware state reports it; Shift, Control and Option count from either source.
+    static func modifiersHeld(hid: CGEventFlags, session: CGEventFlags, ignoring: CGEventFlags) -> Bool {
+        conflictingModifiersHeld(hid.union(session.subtracting(.maskSecondaryFn)), ignoring: ignoring)
+    }
+
+    /// True when the session state reports Fn but the hardware state does not: the stale bit
+    /// that `modifiersHeld` ignores. Recorded as evidence even when no wait happened.
+    public static func staleSessionFn(hid: CGEventFlags, session: CGEventFlags) -> Bool {
+        session.contains(.maskSecondaryFn) && !hid.contains(.maskSecondaryFn)
+    }
+
+    /// One raw sample of the modifier sources (before the Fn filtering).
+    public struct ModifierSample: Sendable {
+        public var hid: CGEventFlags
+        public var session: CGEventFlags
+        public var monitorFnDown: Bool
+        public init(hid: CGEventFlags, session: CGEventFlags, monitorFnDown: Bool) {
+            self.hid = hid; self.session = session; self.monitorFnDown = monitorFnDown
+        }
+        public var text: String { PasteKeystroke.modifierSnapshot(hid: hid, session: session, monitorFnDown: monitorFnDown) }
+    }
+
+    /// Content-free diagnostic for one sample of the raw sources, e.g.
+    /// "hid=-;session=fn;monitor=false" (conflicting bits: fn, shift, ctrl, alt).
+    public static func modifierSnapshot(hid: CGEventFlags, session: CGEventFlags, monitorFnDown: Bool) -> String {
+        func names(_ f: CGEventFlags) -> String {
+            let n = [(CGEventFlags.maskSecondaryFn, "fn"), (.maskShift, "shift"), (.maskControl, "ctrl"), (.maskAlternate, "alt")]
+                .filter { f.contains($0.0) }.map(\.1)
+            return n.isEmpty ? "-" : n.joined(separator: "+")
+        }
+        return "hid=\(names(hid));session=\(names(session));monitor=\(monitorFnDown)"
     }
 
     static func conflictingModifiersHeld(_ flags: CGEventFlags, ignoring: CGEventFlags) -> Bool {
@@ -376,6 +416,9 @@ public final class PasteInserter: TextInserter {
     public var maxModifierWait: Duration = .milliseconds(1_500)
     /// 🌐 / modifiers physically held (the app also ORs in the Globe monitor's own state).
     public var modifiersHeld: @MainActor (CGEventFlags) -> Bool
+    /// One raw sample of the modifier sources; taken at the start of every modifier wait and, for
+    /// waits of 100 ms or more, again at the end. nil = no diagnostic.
+    public var modifierDiagnostic: (@MainActor () -> PasteKeystroke.ModifierSample)?
     public var target: @MainActor () -> PasteTarget?
     public var verifier: PasteVerifying?
     public var secureInputActive: @MainActor () -> Bool
@@ -391,8 +434,10 @@ public final class PasteInserter: TextInserter {
                 clock: PipelineClock = SystemPipelineClock(),
                 verifier: PasteVerifying? = nil,
                 target: (@MainActor () -> PasteTarget?)? = nil,
-                modifiersHeld: (@MainActor (CGEventFlags) -> Bool)? = nil) {
+                modifiersHeld: (@MainActor (CGEventFlags) -> Bool)? = nil,
+                modifierDiagnostic: (@MainActor () -> PasteKeystroke.ModifierSample)? = nil) {
         self.pasteboard = pasteboard
+        self.modifierDiagnostic = modifierDiagnostic
         self.clock = clock
         self.restoreDelay = restoreDelay
         self.verifier = verifier
@@ -465,6 +510,7 @@ public final class PasteInserter: TextInserter {
         // modifier that would turn Cmd-V into something else.
         let waitStart = clock.now
         let waitUntil = waitStart + maxModifierWait
+        let flagsAtStart = modifierDiagnostic?()
         while modifiersHeld(ignoringModifiers), clock.now < waitUntil {
             if Task.isCancelled { throw abandon() }
             try? await clock.sleep(until: min(waitUntil, clock.now + .milliseconds(20)))
@@ -472,6 +518,15 @@ public final class PasteInserter: TextInserter {
         if Task.isCancelled { throw abandon() }
 
         let modifierWait = clock.now - waitStart
+        var modifierWaitFlags: String?
+        if let flagsAtStart {
+            if modifierWait >= .milliseconds(100), let flagsAtEnd = modifierDiagnostic?() {
+                modifierWaitFlags = "start:\(flagsAtStart.text)|end:\(flagsAtEnd.text)"
+            } else if PasteKeystroke.staleSessionFn(hid: flagsAtStart.hid, session: flagsAtStart.session) {
+                // The stale session Fn no longer causes a wait; record it so the data can confirm it.
+                modifierWaitFlags = "start:\(flagsAtStart.text)"
+            }
+        }
 
         func checkGates() throws {
             try Task.checkCancellation()
@@ -521,7 +576,8 @@ public final class PasteInserter: TextInserter {
         }
         let delay = restoreDelay ?? PasteRestorePolicy.delay(textLength: text.count, electron: electron, verified: verified)
         lastPasteReport = InsertReport(postedAt: postedAt, verified: verified, retried: retried, restoreDelay: delay,
-                                       afterPost: clock.now - postedAt, modifierWait: modifierWait)
+                                       afterPost: clock.now - postedAt, modifierWait: modifierWait,
+                                       modifierWaitFlags: modifierWaitFlags)
         scheduleRestore(snapshot, ourChange: ourChange, delay: delay)
     }
 

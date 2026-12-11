@@ -89,4 +89,24 @@ import Testing
         #expect(decoded == entry)
         #expect(decoded.llmChangedWords == false && decoded.pasteModifierWaitMs == 123.5 && decoded.build == "42")
     }
+
+    @Test func modifierWaitFlagsRoundTripsAndOldLinesDecode() throws {
+        var entry = entry("2026-10-02T10:00:00Z", verdict: "llm-projected", changed: false, wait: 150)
+        entry.pasteModifierWaitFlags = "start:hid=-;session=fn;monitor=false|end:hid=-;session=fn;monitor=false"
+        let decoded = try JSONDecoder().decode(HistoryEntry.self, from: JSONEncoder().encode(entry))
+        #expect(decoded == entry)
+        #expect(decoded.pasteModifierWaitFlags == entry.pasteModifierWaitFlags)
+
+        // A hand-written line from before the field existed.
+        let line = """
+        {"id":"00000000-0000-4000-8000-000000000001","timestamp":786362400,"raw":"sample raw","final":"sample final",\
+        "engine":"parakeet","cleaner":"rules","audioDuration":2.5,"speechDuration":2.0,\
+        "latencies":{"vadMs":5,"asrMs":120,"dictionaryMs":1,"cleanupMs":3,"insertMs":40,"totalMs":300},\
+        "outcome":"inserted","pasteModifierWaitMs":1500,"build":"42"}
+        """
+        let old = try JSONDecoder().decode(HistoryEntry.self, from: Data(line.utf8))
+        #expect(old.pasteModifierWaitFlags == nil)
+        #expect(old.raw == "sample raw" && old.final == "sample final" && old.outcome == .inserted)
+        #expect(old.pasteModifierWaitMs == 1500 && old.build == "42" && old.latencies.asrMs == 120)
+    }
 }
