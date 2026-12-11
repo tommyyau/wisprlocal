@@ -43,7 +43,7 @@ public protocol AudioCapturing: AnyObject {
     /// audio flows immediately). False = cold start (the HUD shows "starting" until audio flows).
     var lastStartWasWarm: Bool { get }
     /// When true, `stop` keeps the engine running warm instead of stopping it (the controller
-    /// then starts the 60 s window). Set by `WarmMicController`.
+    /// then starts the 30 s window). Set by `WarmMicController`.
     var keepWarmAfterStop: Bool { get set }
 }
 

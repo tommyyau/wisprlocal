@@ -33,9 +33,9 @@ final class FakeCleanupModel: CleanupLanguageModel, @unchecked Sendable {
             switch model.behaviour {
             case .reply(let s): return s
             case .echo:
-                let bytes = prompt.split(separator: "\n", maxSplits: 1).last.map(String.init)?.data(using: .utf8) ?? Data()
-                let data = (try? JSONSerialization.jsonObject(with: bytes)) as? [String: Any]
-                return data?["dictation"] as? String ?? ""
+                guard let start = prompt.range(of: "<dictation>\n"),
+                      let end = prompt.range(of: "\n</dictation>", options: .backwards) else { return "" }
+                return String(prompt[start.upperBound..<end.lowerBound])
             case .hang:
                 // Non-cooperative hang (ignores cancellation), like a stuck model call.
                 await model.gate.wait()
@@ -54,7 +54,7 @@ final class FakeCleanupModel: CleanupLanguageModel, @unchecked Sendable {
 
     func cleaner(_ m: FakeCleanupModel, timeout: Duration = .seconds(2), vocab: [String] = ["Wispr Flow"],
                  clock: PipelineClock = SystemPipelineClock()) -> FoundationModelsCleaner {
-        FoundationModelsCleaner(model: m, timeout: { _ in timeout }, vocabulary: { vocab }, clock: clock)
+        FoundationModelsCleaner(gate: .alwaysCall, model: m, timeout: { _ in timeout }, vocabulary: { vocab }, clock: clock)
     }
 
     @Test func adaptiveTimeoutClampsAndReadsMaxLive() {
@@ -75,7 +75,7 @@ final class FakeCleanupModel: CleanupLanguageModel, @unchecked Sendable {
 
     @Test func timeoutIsComputedPerCallFromWordCount() async {
         let seen = Mutex<[Int]>([])
-        let c = FoundationModelsCleaner(model: FakeCleanupModel(.echo), timeout: { w in seen.withLock { $0.append(w) }; return .seconds(2) })
+        let c = FoundationModelsCleaner(gate: .alwaysCall, model: FakeCleanupModel(.echo), timeout: { w in seen.withLock { $0.append(w) }; return .seconds(2) })
         _ = await c.cleanDetailed(Self.raw)
         #expect(seen.withLock { $0 } == [Tokenizer.semanticWords(Self.raw).count])
     }
@@ -87,6 +87,7 @@ final class FakeCleanupModel: CleanupLanguageModel, @unchecked Sendable {
         #expect(r.producedBy == "fm")
         #expect(r.verdict == "llm-projected")
         #expect(r.modelMs != nil)
+        #expect(r.llmChangedWords == false)
     }
 
     @Test func timeoutFallsBackToRules() async {
@@ -100,6 +101,7 @@ final class FakeCleanupModel: CleanupLanguageModel, @unchecked Sendable {
         let r = await run.value
         #expect(r.producedBy == "rules")
         #expect(r.verdict == "timeout")
+        #expect(r.llmChangedWords == nil)
         #expect(r.text == RuleCleaner().cleanSync(Self.raw))
     }
 
@@ -134,12 +136,50 @@ final class FakeCleanupModel: CleanupLanguageModel, @unchecked Sendable {
         #expect(m.prompts.withLock { $0 }.isEmpty)
     }
 
-    @Test func shortUtteranceSkipsModel() async {
+    @Test(arguments: [
+        "Sounds good, thanks.",
+        "The team will review the draft tomorrow and share feedback before lunch so everyone can make the final edits and send the updated report to the project lead by Friday.",
+        "Um, I was, like, thinking we could, uh, share the draft, so everyone has a copy.",
+        "I had had enough by then.",
+        "Send it on Tuesday. No wait, send it on Wednesday."
+    ])
+    func withoutUnresolvedCueSkipsModel(raw: String) async {
         let m = FakeCleanupModel(.reply("Nope"))
-        let r = await cleaner(m).cleanDetailed("Sounds good, thanks.")   // 3 words < 4
-        #expect(r.text == "Sounds good, thanks.")
-        #expect(r.verdict == "skipped:short")
+        let r = await FoundationModelsCleaner(model: m).cleanDetailed(raw)
+        #expect(r.text == RuleCleaner().cleanSync(raw, level: .light))
+        #expect(r.verdict == "skipped:no-cue")
+        #expect(r.llmChangedWords == nil)
         #expect(m.prompts.withLock { $0 }.isEmpty)
+    }
+
+    @Test(arguments: ["I think we I think we should go", "At five or rather at six"])
+    func unresolvedCueCallsModel(raw: String) async {
+        let m = FakeCleanupModel(.echo)
+        let r = await FoundationModelsCleaner(model: m).cleanDetailed(raw, level: .light, deterministicText: raw)
+        #expect(r.verdict == "llm-projected")
+        #expect(m.prompts.withLock { $0.count } == 1)
+    }
+
+    @Test(arguments: [
+        "I think we I think we should go", "send it to the to the team",
+        "use the blue one I mean the red one", "at five or rather at six",
+        "No wait, send it tomorrow", "I MEANT that", "wait no", "scratch that",
+        "I think we I THINK we should go"
+    ])
+    func detectsRetractionsAndRestarts(floor: String) {
+        #expect(SelfCorrectionCue.isPresent(in: PlanTokens(floor)))
+    }
+
+    @Test(arguments: [
+        "He went to the store and then to the park",
+        "We talked about the budget in the morning and in the afternoon",
+        "Can you make that bigger", "Please cancel that order", "I'm sorry to hear that",
+        "never mind the cost", "forget that", "strike that", "actually tomorrow",
+        "bye bye bye bye", "had had had had", "I know that that is true",
+        "um so like it works", "meaning well", "", "hello"
+    ])
+    func ignoresOrdinarySpeechAndDistantRepeats(floor: String) {
+        #expect(!SelfCorrectionCue.isPresent(in: PlanTokens(floor)))
     }
 
     @Test func freshPrewarmedSessionPerDictation() async {

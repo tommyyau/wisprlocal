@@ -86,13 +86,25 @@ import Testing
         }
     }
 
-    @Test func m5ShortAndOverLimitSkipModel() async {
+    @Test func m5NoCueAndLengthLimitSkipModel() async {
         let model = FakeCleanupModel(.echo)
         let cleaner = FoundationModelsCleaner(model: model)
-        #expect(await cleaner.cleanDetailed("hello", level: .light).verdict == "skipped:short")
-        #expect(await cleaner.cleanDetailed(String(repeating: "word ", count: 601), level: .medium).verdict == "skipped:length-limit")
+        #expect(await cleaner.cleanDetailed("hello", level: .light).verdict == "skipped:no-cue")
+        let words = ["Or", "rather"] + (1...48).map { "word\($0)" }
+        let long = words.joined(separator: " ")
+        let floor = RuleCleaner().cleanSync(long, level: .medium)
+        #expect(PlanTokens(floor).surfaces.count == 50)
+        #expect(SelfCorrectionCue.isPresent(in: PlanTokens(floor)))
+        let skipped = await cleaner.cleanDetailed(long, level: .medium)
+        #expect(skipped.verdict == "skipped:length-limit")
+        #expect(skipped.text == floor)
+        #expect(skipped.llmChangedWords == nil)
         #expect(model.prompts.withLock { $0.isEmpty })
-        _ = await cleaner.cleanDetailed("um hello", level: .light)
+        let short = words.dropLast().joined(separator: " ")
+        let shortFloor = RuleCleaner().cleanSync(short, level: .medium)
+        #expect(PlanTokens(shortFloor).surfaces.count == 49)
+        #expect(SelfCorrectionCue.isPresent(in: PlanTokens(shortFloor)))
+        _ = await cleaner.cleanDetailed(short, level: .medium)
         #expect(model.prompts.withLock { $0.count } == 1)
     }
 }
@@ -104,7 +116,7 @@ import Testing
 
     @Test func M7ModelCannotDropNegation() async {
         let (e, p) = await makeEnv(text: "I do not agree with the 5 proposals")
-        p.cleaner = FoundationModelsCleaner(model: FakeCleanupModel(.reply("I do agree with the 5 proposals")))
+        p.cleaner = FoundationModelsCleaner(gate: .alwaysCall, model: FakeCleanupModel(.reply("I do agree with the 5 proposals")))
         await dictate(p)
         #expect(e.inserter.inserted == ["I do not agree with the 5 proposals"])
         #expect(e.history.entries.last?.cleanupVerdict == "llm-projected")
@@ -124,7 +136,7 @@ import Testing
     @Test func m3ContextCasingPreservedFromInput() async {
         let model = FakeCleanupModel(.reply("dArcy will send the report today."))
         let context = CleanupContext(spellings: ["dArcy"])
-        let outcome = await FoundationModelsCleaner(model: model).cleanDetailed("dArcy will send the report today", level: .light, context: context)
+        let outcome = await FoundationModelsCleaner(gate: .alwaysCall, model: model).cleanDetailed("dArcy will send the report today", level: .light, context: context)
         #expect(outcome.verdict == "llm-projected")
         #expect(outcome.text == "dArcy will send the report today.")
     }
@@ -146,7 +158,7 @@ import Testing
         larger.context = CaretContext(preceding: String(repeating: "x", count: 300), elementID: 1)
         p.cleanupContextReader = larger
         let model = FakeCleanupModel(.echo)
-        p.cleaner = FoundationModelsCleaner(model: model)
+        p.cleaner = FoundationModelsCleaner(gate: .alwaysCall, model: model)
         await dictate(p)
         #expect(e.caret.reads.count == 1 && larger.reads.count == 1)
         let prompt = try #require(model.prompts.withLock { $0.first })

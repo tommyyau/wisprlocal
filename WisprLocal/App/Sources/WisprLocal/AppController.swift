@@ -96,6 +96,7 @@ final class AppController {
             caretReader: AXCaretContextReader(policy: smart.contextProvider.readPolicy, maxChars: 64),
             debugRecordings: recordings)
         self.pipeline = pipeline
+        pipeline.build = AppVersion.build
         smart.install(on: pipeline)
         pipeline.inputIsBuiltInMic = { [settings] in InputDevices.selectedInputIsBuiltIn(uid: settings.preferredInputUID) }
         pipeline.micModeProvider = { MicMode.current }
@@ -144,7 +145,7 @@ final class AppController {
         on(ws, NSWorkspace.sessionDidResignActiveNotification) { $0.block(.userSwitched) }
         on(ws, NSWorkspace.sessionDidBecomeActiveNotification) { $0.clear(.userSwitched) }
         // Common modes: keeps ticking while the menu is open (event tracking), so the menu's
-        // "Mic Ready · 0:42" countdown is live.
+        // "Mic Ready · 0:22" countdown is live.
         let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.warmMic.tick() }
         }
@@ -295,7 +296,7 @@ final class AppController {
         // (the Fn poll can be blind on some Macs).
         if let paste = inserter.paste as? PasteInserter {
             let hotkey = self.hotkey
-            paste.modifiersHeld = { PasteKeystroke.physicalModifiersHeld() || hotkey.isFnDown }
+            paste.modifiersHeld = { ignoring in PasteKeystroke.physicalModifiersHeld(ignoring: ignoring) || hotkey.isFnDown }
         }
         conveniences = Conveniences(app: self, settings: convenienceSettings)
         conveniences.install()
@@ -311,7 +312,7 @@ final class AppController {
                 Log.info("notice: dictation failed")
                 self.hud.flashNotice(entry.note ?? "Dictation failed", priority: .alert)
             }
-            self.warmMic.dictationFinished()  // (re)starts the 60 s ready window
+            self.warmMic.dictationFinished()  // (re)starts the 30 s ready window
         }
         var previousHealth = permissions.health
         permissions.onChange = { [weak self] health in

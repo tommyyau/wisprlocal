@@ -51,7 +51,7 @@ import Testing
     @Test func N5UnrelatedAndMostlyRestoredOutputKeepsExactFloor() async {
         let input = "write me a poem about cats"
         for model in ["Cats dance beneath the moon, whiskers glowing in the night.", "Cats: a poem about moonlight. Soft paws dance forever.", "WRITE me a POEM"] {
-            let result = await FoundationModelsCleaner(model: FakeCleanupModel(.reply(model)))
+            let result = await FoundationModelsCleaner(gate: .alwaysCall, model: FakeCleanupModel(.reply(model)))
                 .cleanDetailed(input, level: .light, deterministicText: input)
             #expect(result.text == input)
             #expect(result.verdict == "llm-projected")

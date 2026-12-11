@@ -20,7 +20,6 @@ The earlier Python CLI and cloud prototype are not part of this repository.
   - `WisprLocalReplay` (`Tools/Replay`): offline replay of a troubleshooting recording.
   - `WisprLocalStatsC`: C target for the cleanup diff.
   - `WisprLocalCoreTests`: Swift Testing suite.
-- `WisprLocal/App/scripts/` - `build_app.sh`, `build_receiver.sh`, `install.sh`, `make_release.sh`, `fetch_models.sh`, `models_common.sh`, `verify_models.sh`, `version_common.sh`, `create_signing_identity.sh`, `signing_common.sh`, `test_offline.sh`, `test_inventory.sh`, `make_fixtures.sh`, `verify_bundle.sh`, `ci.sh`, `check_warnings.sh`, `check_build_time.sh`, `privacy_scan.sh`, `hooks/pre-commit`.
 - `WisprLocal/App/Licenses/` - licence files shipped inside the app.
 - `WisprLocal/Spikes/` - experiments S1, S1b, S2, S3, S4, S5 (sources, RESULTS and selected text measurements are tracked; audio, model files and builds are git-ignored; not built by the app package). S4's legacy speaker weights are not cleared for redistribution and never ship in the app.
 - `WisprLocal/docs/TEST_REPORT.md` - benchmarks, test inventory, untested gaps.
@@ -31,28 +30,6 @@ The earlier Python CLI and cloud prototype are not part of this repository.
 - `ACKNOWLEDGEMENTS.md` - third-party credits (also rendered in-app).
 
 `WisprLocal/App/VERSION` is the single source of the app version. `scripts/model-manifest.sha256` defines what ships: `fetch_models.sh` verifies hashes, `build_app.sh` copies only manifest files, and `verify_bundle.sh` checks the bundle strictly.
-
-## Module map (`WisprLocal/App/Sources/WisprLocalCore`)
-
-| Directory | Responsibility |
-|---|---|
-| `Hotkey/` | `GlobeKeyMonitor` (CGEvent tap), `HotkeyStateMachine` (hold = push-to-talk, double-tap = hands-free), `MouseButtonMonitor` |
-| `Audio/` | `AudioRecorder` (capture, resampling), `WarmMic`, `PreRoll`, `CaptureTail`, `AudioGating`, `MicSelfTest`, `SpectrumAnalyzer` |
-| `VAD/` | `SpeechTrimmer` (Silero VAD trimming) |
-| `Transcription/` | `Transcriber` (Parakeet via FluidAudio), `ModelLocator` (finds models; enforces offline mode), `ModelComparison` |
-| `Cleanup/` | `RuleCleaner`, `FoundationModelsCleaner`, `OutputGuard` (word-for-word guard: equal normalised word-token sequences plus case/layout checks), `SpokenNumbers`, `LanguagePolicy`, `CleanupPolicy`, `Backtrack`, `WritingStyle` |
-| `SmartDictionary/` | Correction watcher/detector, context names, learner, snapper, lexicon, phonetics |
-| `Stats/` | Insights calculator, cleanup diff, app categories |
-| `Conveniences/` | Escape cancel, feedback sounds, convenience settings |
-| `Dictionary/` | `DictionaryStore`, `SnippetMatcher` |
-| `Insertion/` | `Insertion` (pasteboard + synthesised Cmd-V, clipboard restore), `JoinPolicy` (smart join at the caret), `KeyboardLayoutMap`, `FocusProbe` (off-main AX lookup) |
-| `Pipeline/` | `DictationPipeline` orchestrates hotkey -> record -> VAD -> ASR -> dictionary -> cleaner -> gates -> insert -> history; `FinalPasses`, `NoTextPolicy`, `PipelineClock`, `PipelineEnvironment`; collaborators are injected (fakes in tests) |
-| `Conflicts/` | `ConflictDetector`, `WisprFlowCoexistence` (warns/gates when Wispr Flow is running) |
-| `History/` | `HistoryIndex` (owns all history I/O), `HistoryPresentation` (bounded rows, day groups and cached summaries), `HistoryStore` (JSONL writer; text only for delivered dictations), `HistoryStats`, `DebugRecordings`, `ClipPlayback`, `Retranscription`, `HistoryLibrary`, `HistoryRowLayout`, `HistoryRows` |
-| `Remote/`, `RemoteBridge/` | Remote Macs: `RemoteInserter` strategy chain, typing fallbacks, pairing, HMAC bridge client/server, Tailscale interface selection (the only network code) |
-| `Support/` | `AppPaths`, `AppSettings`, `LicenseCatalog`, `Log`, `Permissions`, `HelpContent`, `MenuModel`, `HUDChips`, `PermissionMonitor`, `HUDPlacement`, `StyleSettings`, `SettingsSection`, `AppEnvironment`, `MicReadiness`, `SetupIssue` |
-
-For UI files, see `ls Sources/WisprLocal` from `WisprLocal/App`; main files include `WisprLocalApp`, `AppController`, `MenuContent`, `SettingsView`, `OnboardingView`, `AboutView`, `HUD`, `WindowManager`.
 
 ## Development commands
 

@@ -12,7 +12,7 @@ public enum MicReadiness: String, CaseIterable, Identifiable, Sendable {
     public var title: String {
         switch self {
         case .off: "Off"
-        case .afterDictating: "Ready for 60 s after dictating"
+        case .afterDictating: "Ready for 30 s after dictating"
         case .always: "Always on"
         }
     }

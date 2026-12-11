@@ -4,6 +4,22 @@ WisprLocal (formerly WisprLite) is a native macOS 26 dictation app with local sp
 
 Snapshot date: 2026-10-02. Last updated: 2026-10-11. Latest release test record: 950 tests in 163 suites passed with installed models required. Dated sections distinguish automated checks from physical-device and manual acceptance checks.
 
+## Cold-start investigation and raw-capture baseline — 2026-10-31
+
+The user's saved noise-reduction preference was on. Content-free history metadata shows median key-down to first non-zero capture of 164.3 ms across 55 cold dictations on October 14 with VP off, versus 928.2 ms across 16 cold dictations today with VP on. Warm medians were 65.4 ms and 62.5 ms respectively. Today's gating detector flagged 12 of 30 dictations (7 cold and 5 warm); these are heuristic digital-silence flags, not verified missing-word counts. Input levels do not establish microphone sensitivity or accuracy. Dictionary substitutions and cleanup run after recognition, so they cannot explain a delayed first audio buffer; cleanup accuracy remains a separate question.
+
+Extended the opt-in production hardware benchmark with prepared cold and post-readiness-expiry trials, plus `WISPRLOCAL_START_BENCH_RAW_ONLY=1` to avoid opening VPIO during this investigation. The expiry trial advances the controller clock through the actual configured 30-second window, drains idle shutdown/preparation, checks the warm ring is empty, then measures a new capture. It does not wait 30 real seconds or establish long-idle device behaviour. With existing microphone authorization and the built-in default input, nine raw trials passed: prepared cold **146.56 / 241.46 / 145.52 ms**, warm **75.46 / 89.55 / 77.41 ms**, after expiry **146.56 / 242.60 / 145.99 ms**. Audio was discarded, with no transcription or file retention. No speaker stimulus or word-accuracy ground truth was used; the comparison to history is observational, not a controlled same-session VP A/B test.
+
+Restored the user's persisted noise-reduction preference to off, retaining 30-second readiness and Always on off. WisprLocal was already stopped and remains stopped while Wispr Flow runs; the preference takes effect on the next WisprLocal launch. No new application build was required for this setting change. The isolated installed-source regression run passed **117 tests in 23 suites**, including startup/cancellation, warm expiry, capture continuity, gating, trimming, idle/device safety and retention. This removes the measured VPIO startup cost but does not promise zero cold-start latency or recover speech spoken before capture begins. Raw capture may retain more room noise.
+
+Artifacts: `App/build.noindex/cold-start-raw-hardware.log`, `App/build.noindex/cold-start-regression-tests.log`, and `App/build.noindex/cold-start-investigation.json` (local ignored output).
+
+## Thirty-second microphone readiness — 2026-10-31
+
+Shortened `MicWarmPolicy.window` from 60 to 30 seconds and updated the readiness label and help. The 500 ms memory-only ring, 300 ms prepend, warm-start capture path and privacy drops are unchanged. A new dictation resets the window; expiry stops the idle engine and clears the ring. Cold-start latency after expiry remains a hardware/voice-processing constraint.
+
+Validation used HEAD plus only this timeout change in an isolated source directory, excluding pending cleanup work. Focused Swift tests passed: **66 tests in 12 suites**, covering readiness expiry/reset, warm and cold recording cues, pre-roll continuity, privacy drops and help. The boundary check keeps the engine warm at 29 seconds and stops it at 30 seconds. Release build `202610310719` passed model integrity, licence and signing checks, and was installed and relaunched. The installed executable hash matches the tested source build; timed readiness remains enabled and Always on is disabled. No new live microphone latency measurement was performed.
+
 ## Microphone selection and graph recovery — 2026-10-11
 
 The previous microphone picker changed the system default, while capture followed later system changes. The app now persists an optional device UID: a named microphone stays selected within WisprLocal; the separate System default choice follows macOS. An unavailable pinned microphone fails explicitly. Settings, self-test and capture resolve the same selection, and changing it clears the pre-roll ring.
@@ -351,7 +367,7 @@ Apple voice-processing IO is off by default; Silero VAD trims silence (13.9 ms o
 
 Current Phase A design (2026-10-14): **rule layer → free-text Foundation Models → LCS projection → per-span validation → renderer**. Apple’s on-device `SystemLanguageModel` uses permissive content-transformation guardrails, greedy sampling and a fresh prewarmed session per dictation. Deterministic rules supply the fallback for unavailable/skipped models, errors, refusals and the **2 s model-call budget**. Model prose supplies alignment, omission and formatting evidence; input tokens supply content. Each omitted span is validated independently, unsafe edits are restored, and low-alignment/low-trust responses return the rule text. Medium alone permits validated articles. Input terminators survive; an input comma cannot be upgraded to `.`, `?` or `!`. `OutputGuard` and the custom `TextCleaner` seam are retired; the pipeline accepts an optional `FoundationModelsCleaner`, with `nil` selecting rules only.
 
-**Final real-model measurement (2026-10-14):** macOS **26.6.2**, Apple on-device model, Light, 91 cases. Final exact **52/91** versus rule-only **33/91**; relaxed **75/91** versus **72/91**; attempt latency **p50 225 ms**, **p95 461 ms**, **0 timeouts**. These are the final supplied corpus measurements, not live microphone/paste acceptance or a new run during this tidy-up.
+**Historical real-model measurement on non-production-shaped input without production context (2026-10-14):** macOS **26.6.2**, Apple on-device model, Light, 91 cases. Final exact **52/91** versus rule-only **33/91**; relaxed **75/91** versus **72/91**; attempt latency **p50 225 ms**, **p95 461 ms**, **0 timeouts**. These supplied 52/91 measurements did not exercise Parakeet-shaped variants with beforeCaret/spelling context. They do not establish production prompt quality or contextual latency; Round 8 supersedes the measurement method, with fresh model results pending.
 
 The evaluations in §§6.1–6.6 below are **historical S3/P2/P2.1 measurements and designs**, retained for provenance. Their prompts, guard rejection rates, timeout settings and test counts do not describe current Phase A.
 ### Historical 6.1 Deterministic RuleCleaner baseline (S3, 20 samples, about 0 ms)
@@ -1131,6 +1147,30 @@ tidy-up are recorded in §6; the model benchmark was not rerun here.
 
 Nothing was staged or committed. Root `CLAUDE.md` is byte-identical to its
 pre-tidy-up state, including its pre-existing edit.
+
+
+## Round 8 — real dictation shapes (2026-10-14)
+
+The pipeline and benchmark both call `FoundationModelsCleaner.cleanDetailed`, which uses the same `semanticInstructions` and `semanticPrompt`. The prompt contains labelled reference-only prior field text, spellings, app/style hints and a delimited plain dictation block; no JSON wrapper. Code fences, braces, field labels and half-context echoes return the deterministic floor with `llm-echo`, preserving candidate and model latency in local History. Ordinary unpunctuated mid-sentence fillers remain conservatively untouched.
+
+Spoken punctuation absorbs matching punctuation next to converted commands, leaving unrelated duplicate punctuation and noun uses alone. Sentence-start correction cues can validate only the immediately preceding sentence. Backtrack requires parallel same-type slot restatement (explicit scratch cancellation also uses the shared protected-restatement check); projection uses the same protected-counterpart check. Light/Medium scratch handling preserves earlier sentences; legacy Verbatim cancellation is unchanged. Removed sentence terminators cannot duplicate an earlier kept terminator. The B1 unsafe retraction tests remain passing.
+
+The corpus retains all 91 original cases and expectations, adds an authored `parakeet` variant and separate model expectations to every case, and adds three synthetic regression cases (94 pairs total). The benchmark runs Light and Medium across both shapes, each with empty context and with ~200 characters of synthetic beforeCaret text plus three spellings. Each condition prints exact/relaxed accuracy, rule baseline/delta, echo count, successful generations, timeout/error/skip counts and p50/p95 model-call latency. The headline condition is **PARAKEET context=true**. Any echo or absence of successful generation fails the benchmark; unavailable Apple Intelligence is a failed measurement, not a passing empty run.
+
+Validation in the managed environment: warning-free `swift build --disable-sandbox`; focused `swift test --disable-sandbox` passed **77 tests in 16 suites**, including the new punctuation, cross-sentence, echo and corpus regressions, existing B1/projection tests and pipeline prompt-order tests. Logs: `/tmp/round8-build.log`, `/tmp/round8-focused.log`. SwiftPM cache/config/security paths and Clang module cache were redirected to `/tmp/round8-spm` because default user caches are read-only. A full-suite attempt failed on blocked spelling, pasteboard, signing and loopback services and aborted with a Core Audio NSException (`comp != nullptr`); `/tmp/round8-full.log` is not a full-suite pass. Its one cleanup regression was subsequently fixed and verified in the focused run. Fresh real-model context latency, zero-echo acceptance and private audio replay are **pending the orchestrator outside the sandbox**.
+
+From the repository root, outside the managed sandbox:
+
+```sh
+swift build --package-path WisprLocal/App --disable-sandbox
+swift test --package-path WisprLocal/App --disable-sandbox
+WISPRLOCAL_SMART_CLEANUP_BENCH=1 swift test --package-path WisprLocal/App --disable-sandbox --filter SmartCleanupCorpusTests/onDeviceBenchmark
+WISPRLOCAL_REPLAY_DEBUG=1 swift run --package-path WisprLocal/App --disable-sandbox WisprLocalReplay --variant ultra
+```
+
+Replay defaults to the user's local `~/Library/Application Support/WisprLocal/DebugRecordings` WAVs. Use `--dir /absolute/local/directory` or a single WAV positional argument; `--variant v2` selects the other installed model and `--models /absolute/local/models` overrides model discovery. Offline mode prohibits downloads. It runs real ASR → production RuleCleaner → real FoundationModelsCleaner with the shared production prompt and empty context/vocabulary, prewarming per file. It prints filename, raw, rules, final, verdict, echo flag, ASR/model/total latency to stdout and writes no transcript, audio, report or History into the repository. Unavailable models, empty recording directories, decoding/ASR errors, echoes, timeouts or rejected FM calls produce nonzero exit status. Do not redirect private replay stdout into the checkout or paste it into committed reports.
+
+Changes remain unstaged and uncommitted. Root `CLAUDE.md` was not edited or staged; its pre-existing change remains.
 
 ## Spoken-comma deployment verification — 2026-10-14
 

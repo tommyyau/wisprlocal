@@ -5,7 +5,7 @@ import Foundation
 public enum DiscardCommand {
     static let pattern = try! NSRegularExpression(pattern:
         #"(?:^|(?<=[.!?\n,;]))[ \t]*(scratch that|never mind|forget that|strike that|cancel that)[ \t]*(?:[.!,;]|$)(?![ \t]*\?)"#, options: .caseInsensitive)
-    public static func apply(_ text: String) -> String {
+    public static func apply(_ text: String, boundedSentences: Bool = false) -> String {
         var t = text
         for _ in 0..<50 {
             let original = t as NSString
@@ -16,7 +16,13 @@ public enum DiscardCommand {
                 let after = original.substring(from: NSMaxRange(m.range)).trimmingCharacters(in: .whitespacesAndNewlines)
                 let clauseCue = before.last == "," || before.last == ";"
                 let prefix = clauseCue ? String(before.dropLast()) : before
-                let boundary = clauseCue ? prefix.lastIndex(where: { ".!?\n;".contains($0) }) : nil
+                let previous = boundedSentences && !clauseCue ? prefix.dropLast(prefix.reversed().prefix { $0.isWhitespace || ".!?".contains($0) }.count) : Substring(prefix)
+                let boundary = clauseCue ? prefix.lastIndex(where: { ".!?\n;".contains($0) }) :
+                    (boundedSentences ? previous.lastIndex(where: { ".!?\n".contains($0) }) : nil)
+                if boundedSentences && !clauseCue && !after.isEmpty && original.substring(with: m.range(at: 1)).lowercased() == "scratch that" {
+                    // A restated sentence must already have passed Backtrack's shared checks.
+                    continue
+                }
                 let clause = boundary.map { String(prefix[prefix.index(after: $0)...]) } ?? prefix
                 let words = Tokenizer.semanticWords(clause).filter { !["yes", "ok", "okay", "oh", "sure", "well", "hey"].contains($0) }
                 guard words.count >= 3 || (!clauseCue && words.count >= 2) else { continue }

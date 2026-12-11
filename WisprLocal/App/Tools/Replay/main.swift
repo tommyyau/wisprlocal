@@ -27,9 +27,18 @@ usage: WisprLocalReplay <clip.wav> [--variant v2|ultra|all] [--models DIR]
        WisprLocalReplay --bench-switch [--models DIR]
        WisprLocalReplay --gating [--dir DIR]
        WisprLocalReplay --mic-check [--vp on|off]
+       WisprLocalReplay --latency-report [path]
+       WISPRLOCAL_REPLAY_DEBUG=1 WisprLocalReplay [--dir DIR] [--variant ultra|v2] [--models DIR]
 """
 
 var args = Array(CommandLine.arguments.dropFirst())
+if args.first == "--latency-report" {
+    guard args.count <= 2 else { fail(usage) }
+    let url = args.count == 2 ? URL(fileURLWithPath: args[1]) : HistoryStore().fileURL
+    guard let entries = try? HistoryStore.readEntries(from: url) else { fail("Could not read the history file.") }
+    print(LatencyReport(entries: entries).render())
+    exit(0)
+}
 var variantArg = "v2", modelsArg: String?, dirArg: String?
 var wavPath: String?
 var compareAll = false, benchSwitch = false, gatingReport = false, micCheck = false, micCheckVP = true
@@ -211,6 +220,41 @@ if compareAll {
     report("Voice processing OFF", results.filter { $0.voiceProcessing == false })
     report("Voice processing unknown (older recordings)", results.filter { $0.voiceProcessing == nil })
     exit(0)
+}
+
+// MARK: opt-in local ASR → rules → Foundation Models replay (stdout only)
+
+if AppEnvironment.flag("REPLAY_DEBUG") {
+    guard SystemCleanupModel.currentAvailability.isAvailable else { fail("Replay requires available Apple Intelligence for real FM cleanup") }
+    guard let variant = ASRModelVariant(rawValue: variantArg) else { fail("Replay requires one --variant ultra|v2") }
+    guard locator.asrDirectory(for: variant) != nil else { fail("Replay model not installed; no downloads are performed") }
+    let dir = dirArg.map { URL(fileURLWithPath: $0) } ?? AppPaths.debugRecordingsDirectory
+    let files = wavPath.map { [URL(fileURLWithPath: $0)] } ??
+        ((try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [])
+        .filter { $0.pathExtension.lowercased() == "wav" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    guard !files.isEmpty else { fail("No local DebugRecordings WAVs found") }
+    let transcriber = FluidAudioTranscriber(variant: variant, locator: locator)
+    let cleaner = FoundationModelsCleaner()
+    do { try await transcriber.prepare() } catch { fail("Replay ASR prepare failed: \(error.localizedDescription)") }
+    var failures = 0
+    for file in files {
+        guard let samples = decode(file) else { print("REPLAY \(file.lastPathComponent) error=not a 16 kHz WAV"); failures += 1; continue }
+        do {
+            cleaner.prepareForDictation(level: .light)
+            let start = ContinuousClock.now
+            let raw = try await transcriber.transcribe(samples, vocabularyHints: [])
+            let asrMs = durationMs(ContinuousClock.now - start)
+            let rules = RuleCleaner().cleanSync(raw, level: .light)
+            let result = await cleaner.cleanDetailed(raw, level: .light, context: CleanupContext(), deterministicText: rules)
+            print("REPLAY \(file.lastPathComponent) verdict=\(result.verdict ?? "rules") echo=\(result.verdict == "llm-echo") asrMs=\(asrMs) modelMs=\(result.modelMs ?? 0) totalMs=\(durationMs(ContinuousClock.now - start))")
+            print("raw: \(raw)")
+            print("rules: \(rules)")
+            print("final: \(result.text)")
+            if result.verdict == "llm-echo" || result.verdict == "timeout" || result.verdict?.hasPrefix("llm-rejected") == true { failures += 1 }
+        } catch { print("REPLAY \(file.lastPathComponent) error=\(error.localizedDescription)"); failures += 1 }
+    }
+    await transcriber.unload()
+    exit(failures == 0 ? 0 : 1)
 }
 
 // MARK: single clip

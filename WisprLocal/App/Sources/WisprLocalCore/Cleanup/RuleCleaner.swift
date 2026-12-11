@@ -24,10 +24,13 @@ public struct CleanupOutcome: Sendable, Equatable {
     public var candidate: String?
     /// FM latency (ms) when the model was called.
     public var modelMs: Double?
+    /// Whether projection changed the rules floor’s word tokens.
+    public var llmChangedWords: Bool?
 
-    public init(text: String, producedBy: String, verdict: String? = nil, candidate: String? = nil, modelMs: Double? = nil, spanVerdicts: [String: Int] = [:]) {
+    public init(text: String, producedBy: String, verdict: String? = nil, candidate: String? = nil, modelMs: Double? = nil, spanVerdicts: [String: Int] = [:], llmChangedWords: Bool? = nil) {
         self.text = text; self.producedBy = producedBy; self.verdict = verdict
         self.candidate = candidate; self.modelMs = modelMs; self.spanVerdicts = spanVerdicts
+        self.llmChangedWords = llmChangedWords
     }
 }
 
@@ -100,7 +103,7 @@ public struct RuleCleaner: TextCleaner {
         if !words.isEmpty, words.allSatisfy({ Self.hesitations.contains(String($0)) }) { return "" }
         // Deterministic number conversion (unambiguous spoken runs only) — before the LLM.
         var t = SpokenNumbers.convert(input, vocabulary: vocabulary).replacingOccurrences(of: "\r\n", with: "\n")
-        t = Self.applyScratchThat(t)
+        if level == .verbatim { t = Self.applyScratchThat(t) }
         t = Self.applyCommands(t)
         t = Self.replace(t, Self.strongFiller) { m, _ in m.range(at: 1).location != NSNotFound ? "" : Self.markS }
         t = Self.replace(t, Self.lowerFiller) { m, _ in m.range(at: 1).location != NSNotFound ? "" : Self.markS }
@@ -110,8 +113,8 @@ public struct RuleCleaner: TextCleaner {
         if level != .verbatim {
             t = StutterRemover.apply(t, vocabulary: vocabulary)
             if spokenPunctuation { t = SpokenPunctuation.apply(t, vocabulary: vocabulary) }
-            t = DiscardCommand.apply(t)
             if backtrack { t = Backtrack.apply(t).text }
+            t = DiscardCommand.apply(t, boundedSentences: true)
         }
         return t
     }

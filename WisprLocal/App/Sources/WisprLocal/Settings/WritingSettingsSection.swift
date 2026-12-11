@@ -30,10 +30,10 @@ struct WritingSettingsSection: View {
                 SettingRow(title: "Spoken punctuation", why: "Say “comma” or “question mark” to add punctuation; say “literal” to keep the word.") {
                     Toggle("", isOn: $store.spokenPunctuationEnabled).toggleStyle(BrandSwitchStyle()).labelsHidden()
                 }
-                SettingRow(title: "Use on-device AI", why: "Apply Apple Intelligence after the rules on this Mac.") {
+                SettingRow(title: "Use on-device AI", why: "Use Apple Intelligence only when the rule-based text is under 50 words and still has an immediate repeated phrase or a retraction such as “I mean”, “or rather”, “no wait” or “scratch that”. Otherwise use the rules with no model wait.") {
                     Toggle("", isOn: $store.useOnDeviceAI).toggleStyle(BrandSwitchStyle()).labelsHidden()
                 }
-                SettingRow(title: "Apple Intelligence", why: avail.isAvailable ? "Smooths your dictation on this Mac. Adds up to 2 s." : avail.label) {
+                SettingRow(title: "Apple Intelligence", why: avail.isAvailable ? "Checks eligible dictations on this Mac, with a 2 s limit." : avail.label) {
                     StatusLabel(ok: avail.isAvailable, text: avail.isAvailable ? "Ready" : "Unavailable")
                 }
                 SettingRow(title: "Fix “actually” corrections",

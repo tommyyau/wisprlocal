@@ -12,13 +12,53 @@ import Testing
         var conflictNotices = 0
     }
 
+    @Test(arguments: [true, false], [true, false])
+    func autoSendIgnoresOnlyShift(autoSend: Bool, shiftHeld: Bool) async {
+        let state = State(), clock = ManualClock()
+        let flags: CGEventFlags = shiftHeld ? .maskShift : .maskControl
+        let paste = PasteInserter(pasteboard: NSPasteboardShim.make(), restoreDelay: .zero,
+                                 postPaste: { state.posts += 1 }, clock: clock,
+                                 modifiersHeld: { PasteKeystroke.conflictingModifiersHeld(flags, ignoring: $0) })
+        let history = MemoryHistory()
+        let pipeline = DictationPipeline(audio: FakeAudio(), trimmer: FakeTrimmer(), transcriber: FakeTranscriber(text: "Hello there."),
+                                         dictionary: tempDictionary(), cleaner: nil,
+                                         gate: ConflictDetector(runningApps: { [] }, fnUsageReader: { 0 }),
+                                         secureInput: FakeSecureInput(), clipboard: FakeClipboard(),
+                                         inserterFor: { _ in (paste, .paste) }, history: history,
+                                         frontmostApp: { state.front }, caretReader: FakeCaretReader(), debugRecordings: nil)
+        pipeline.build = "123"
+        pipeline.autoSendDelay = .zero
+        await pipeline.prepareModels()
+        let task = Task {
+            await pipeline.process(samples: ZeroGateDetectorTests.tone(16_000), target: state.front, autoSend: autoSend)
+        }
+        await waitForTest("paste posted or waiting") { state.posts > 0 || clock.sleeperCount > 0 }
+        let shouldWait = !(autoSend && shiftHeld)
+        #expect(state.posts == (shouldWait ? 0 : 1))
+        #expect(clock.nextDeadline == (shouldWait ? .milliseconds(20) : nil))
+        await clock.advance(by: paste.maxModifierWait)
+        let entry = await task.value
+        #expect(state.posts == 1)
+        #expect(entry.outcome == .inserted)
+        #expect(history.entries.last?.pasteModifierWaitMs == (shouldWait ? 1_500 : 0))
+        #expect(history.entries.last?.build == "123")
+    }
+
+    @Test func ignoredShiftDoesNotMaskOtherPhysicalModifiers() {
+        #expect(PasteKeystroke.conflictingModifiersHeld(.maskShift, ignoring: []))
+        #expect(!PasteKeystroke.conflictingModifiersHeld([.maskShift, .maskCommand], ignoring: .maskShift))
+        for flag: CGEventFlags in [.maskSecondaryFn, .maskControl, .maskAlternate] {
+            #expect(PasteKeystroke.conflictingModifiersHeld([.maskShift, flag], ignoring: .maskShift))
+        }
+    }
+
     @Test(arguments: ["focus", "secure", "conflict", "cancel"])
     func gatesRecheckedAfterModifierWait(change: String) async {
         let state = State(), clock = ManualClock(), secure = FakeSecureInput()
         let clipboard = FakeClipboard()
         let target = state.front
         let paste = PasteInserter(pasteboard: NSPasteboardShim.make(), postPaste: { state.posts += 1 }, clock: clock,
-                                 modifiersHeld: { state.held })
+                                 modifiersHeld: { _ in state.held })
         let pipeline = DictationPipeline(audio: FakeAudio(), trimmer: FakeTrimmer(), transcriber: FakeTranscriber(text: "Hello there."),
                                          dictionary: tempDictionary(), cleaner: nil,
                                          gate: ConflictDetector(runningApps: { state.apps }, fnUsageReader: { 0 }),

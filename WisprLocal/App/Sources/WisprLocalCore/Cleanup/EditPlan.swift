@@ -71,14 +71,14 @@ public struct PlanTokens: Sendable {
 }
 /// Per-span deletion checks shared by every projection candidate.
 public enum PlanValidator {
-    static let imperativeVerbs: Set<String> = ["send", "use", "meet", "put", "place", "call", "email", "book", "invite", "fly", "pay", "bring", "keep", "stop", "don't"]
+    static let imperativeVerbs: Set<String> = ["ship", "send", "use", "meet", "put", "place", "call", "email", "book", "invite", "fly", "pay", "bring", "keep", "stop", "don't"]
     static let fillers: [[String]] = ["um", "uh", "erm", "hmm", "like", "you know", "i mean", "kind of", "sort of", "basically", "actually", "so", "well", "right", "okay"].map { $0.split(separator: " ").map(String.init) }
     static let cues: [[String]] = ["sorry i meant", "no wait", "wait no", "i mean", "i meant", "sorry", "actually", "or rather", "make that", "scratch that", "never mind"].map { $0.split(separator: " ").map(String.init) }
     static let cuesByHead = Dictionary(grouping: cues, by: { $0[0] })
     static let meaning: Set<String> = ["must", "may", "might", "can", "could", "will", "would", "shall", "should", "only", "all", "every", "except", "unless", "maybe", "probably", "never", "always"]
     static let directions = Set(["before", "after", "with", "without", "above", "below", "in", "out", "on", "off", "up", "down", "left", "right"]).union(["to", "at", "from", "into", "onto", "through", "toward", "between"])
     static let singleFillers = Set(fillers.filter { $0.count == 1 }.map { $0[0] })
-    static let function = StutterRemover.functionWords.union(directions).union(["the", "a", "an", "it", "please", "instead", "is", "was", "are", "were"])
+    static let function = StutterRemover.functionWords.union(directions).union(["the", "a", "an", "it", "please", "instead", "is", "was", "are", "were", "let's"])
     static func fillerOnly(_ words: ArraySlice<String>) -> Bool {
         var i = words.startIndex
         while i < words.endIndex {
@@ -159,8 +159,22 @@ public enum PlanValidator {
         // It may never contain a predicate or cross a clause boundary.
         let slotOnly = range.count <= 3 && range.allSatisfy { function.contains(words[$0]) || protected($0) || isName($0) } &&
             (directions.contains(words[range.lowerBound]) || protected(range.lowerBound) || isName(range.lowerBound))
+        let crossSentence = tokens.gaps[range.upperBound - 1].contains(where: { ".!?".contains($0) })
+        if crossSentence {
+            // Only the immediately previous whole sentence may be removed. No earlier sentence,
+            // internal clause, quoted text or sentence inside the cue/restatement is eligible.
+            let sentenceStart = (0..<range.upperBound - 1).last(where: {
+                tokens.gaps[$0].contains(where: { ".!?\n".contains($0) })
+            }).map { $0 + 1 } ?? 0
+            guard range.lowerBound == sentenceStart,
+                  (range.upperBound..<post - 1).allSatisfy({ !tokens.gaps[$0].contains(where: { ".!?\n".contains($0) }) }) else { return "retraction-clause" }
+        }
         guard clauseStarts.contains(range.lowerBound) || slotOnly,
-              !range.contains(where: { tokens.gaps[$0].contains(where: { ".!?;\n".contains($0) }) || $0 < range.upperBound - 1 && tokens.gaps[$0].contains(",") }) else { return "retraction-clause" }
+              !range.contains(where: { index in
+                  let gap = tokens.gaps[index]
+                  return (index != range.upperBound - 1 || !crossSentence) && gap.contains(where: { ".!?;\n".contains($0) }) ||
+                      index < range.upperBound - 1 && gap.contains(",")
+              }) else { return "retraction-clause" }
         let head = range.first { !function.contains(words[$0]) && !singleFillers.contains(words[$0]) }
         let postHead = (post..<postEnd).first { !function.contains(words[$0]) && !singleFillers.contains(words[$0]) }
         let place = directions.contains(words[range.lowerBound]) && directions.contains(words[post])
@@ -170,6 +184,8 @@ public enum PlanValidator {
         func predicate(_ range: Range<Int>) -> Int? {
             let subject = range.first { !singleFillers.contains(words[$0]) }
             guard let subject else { return nil }
+            if words[subject] == "let's" { return subject + 1 }
+            if imperativeVerbs.contains(words[subject]) { return subject }
             if ["i", "we", "you", "he", "she", "they", "it", "i'm", "it's"].contains(words[subject]) { return subject + 1 }
             if ["the", "a", "an"].contains(words[subject]) { return subject + 2 }
             if subject + 1 < range.upperBound && !directions.contains(words[subject]) && !imperativeVerbs.contains(words[subject]) && !sameSlot(words[subject], words[subject]) { return subject + 1 }
@@ -231,7 +247,10 @@ enum ProjectionRenderer {
         for i in words.indices {
             if !removed[i] { previousKept = i; continue }
             guard let previousKept else { continue }
-            let punctuation = gaps[i].filter { ".!?;\n)]}”’\"".contains($0) }
+            var punctuation = gaps[i].filter { ".!?;\n)]}”’\"".contains($0) }
+            if gaps[previousKept].contains(where: { ".!?".contains($0) }) {
+                punctuation.removeAll { ".!?".contains($0) }
+            }
             if !punctuation.isEmpty {
                 gaps[previousKept] = gaps[previousKept].trimmingCharacters(in: .whitespacesAndNewlines)
                 if punctuation.contains(where: { ".!?".contains($0) }) { gaps[previousKept].removeAll { $0 == "," } }

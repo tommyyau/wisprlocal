@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Observation
 import Synchronization
@@ -236,6 +237,8 @@ public final class DictationPipeline {
 
     /// Recorder auto-stopped (max duration) or refused: the hotkey gesture must be reset.
     @ObservationIgnored public var onGestureReset: (() -> Void)?
+    /// Bundle build version supplied by the app.
+    @ObservationIgnored public var build: String?
     /// Each finished utterance.
     @ObservationIgnored public var onEntry: ((HistoryEntry) -> Void)?
     /// A dictation was refused at key-down because WisprLocal is holding off for Wispr Flow.
@@ -583,6 +586,7 @@ public final class DictationPipeline {
             level = 0
             var entry = HistoryEntry(engine: transcriber.engineName, cleaner: cleaner?.name ?? "rules", audioDuration: duration,
                                      frontmostApp: target?.bundleID, outcome: .cancelled)
+            entry.build = build
             entry.latencies.keyDownToHUDMs = recordingCapture.keyDownToHUDMs
             entry.latencies.keyDownToCaptureMs = recordingCapture.keyDownToCaptureMs
             history.append(entry)
@@ -755,6 +759,7 @@ public final class DictationPipeline {
         var entry = HistoryEntry(engine: transcriber.engineName, cleaner: cleaner?.name ?? "rules",
                                  audioDuration: Double(samples.count) / sr, frontmostApp: target?.bundleID,
                                  outcome: .noSpeech)
+        entry.build = build
         entry.voiceProcessingActive = voiceProcessing
         entry.warmStart = warmStart
         entry.micMode = micMode
@@ -978,6 +983,7 @@ public final class DictationPipeline {
             content.cleanupCandidate = outcome.candidate
             content.cleanupSpanVerdicts = outcome.spanVerdicts
             entry.cleanupModelMs = outcome.modelMs
+            entry.llmChangedWords = outcome.llmChangedWords
             // Only dictionary replacements follow accepted model edits; screen hints never recase text.
             final = outcome.producedBy == "rules" ? outcome.text : dictionary.apply(to: outcome.text)
             if cancelledNow() { finish(); return entry }  // Esc during a (slow) AI-formatting pass
@@ -1065,7 +1071,9 @@ public final class DictationPipeline {
             return true
         }
         do {
-            let task = Task { @MainActor in try await insert(toInsert, using: inserter, target: target) }
+            let task = Task { @MainActor in
+                try await insert(toInsert, using: inserter, target: target, ignoringModifiers: autoSend ? .maskShift : [])
+            }
             insertTask = task
             try await withTaskCancellationHandler {
                 try await task.value
@@ -1081,6 +1089,7 @@ public final class DictationPipeline {
             entry.outcome = .inserted
             if let report {
                 entry.pasteVerified = report.verified
+                entry.pasteModifierWaitMs = ms(report.modifierWait)
                 entry.pasteRetried = report.retried
                 entry.pasteRestoreDelayMs = ms(report.restoreDelay)
             }
@@ -1192,9 +1201,11 @@ public final class DictationPipeline {
         return entry
     }
 
-    private func insert(_ text: String, using inserter: TextInserter, target: FrontmostApp?) async throws {
+    private func insert(_ text: String, using inserter: TextInserter, target: FrontmostApp?,
+                        ignoringModifiers: CGEventFlags = []) async throws {
         if let paste = inserter as? PasteInserter {
-            try await paste.insert(text, prePostCheck: { [self] in try checkPasteGates(target: target) })
+            try await paste.insert(text, prePostCheck: { [self] in try checkPasteGates(target: target) },
+                                   ignoringModifiers: ignoringModifiers)
         } else if let remote = inserter as? RemoteInserter {
             do {
                 try await remote.insert(text, prePostCheck: { [self] in

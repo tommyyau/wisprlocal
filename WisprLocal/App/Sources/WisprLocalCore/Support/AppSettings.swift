@@ -17,7 +17,7 @@ public final class AppSettings {
     public var noisyRoomMode: Bool { didSet { defaults.set(noisyRoomMode, forKey: Keys.noisyRoomMode) } }
     /// The model the current mode loads.
     public var activeASRVariant: ASRModelVariant { .forMode(noisyRoom: noisyRoomMode) }
-    /// "Microphone readiness: Ready for 60 s after dictating" — default ON (`WarmMicController`).
+    /// "Microphone readiness: Ready for 30 s after dictating" — default ON (`WarmMicController`).
     public var keepMicReady: Bool { didSet { defaults.set(keepMicReady, forKey: Keys.keepMicReady) } }
     /// "Always ready (mic stays on)" — default OFF.
     public var alwaysMicReady: Bool { didSet { defaults.set(alwaysMicReady, forKey: Keys.alwaysMicReady) } }

@@ -316,7 +316,7 @@ import Testing
         pb.clearContents(); pb.setString("user clipboard", forType: .string)
         let box = Box()
         let ins = PasteInserter(pasteboard: pb, restoreDelay: .zero, postPaste: { box.posts += 1 }, clock: InstantClock(),
-                                modifiersHeld: { box.task?.cancel(); return false })  // Esc while 🌐 is released
+                                modifiersHeld: { _ in box.task?.cancel(); return false })  // Esc while 🌐 is released
         box.task = Task { @MainActor in try await ins.insert("dictated") }
         let result = await box.task!.result
         #expect(box.posts == 0)

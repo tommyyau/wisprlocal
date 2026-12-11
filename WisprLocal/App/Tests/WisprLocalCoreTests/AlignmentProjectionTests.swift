@@ -84,9 +84,10 @@ import Testing
     }
     @Test func adjacentCueAndHistoryCounts() async {
         #expect(project("Send old actually send new", "Actually send new.").text == "Send new.")
-        let outcome = await FoundationModelsCleaner(model: FakeCleanupModel(.reply("Send the report today.")))
+        let outcome = await FoundationModelsCleaner(gate: .alwaysCall, model: FakeCleanupModel(.reply("Send the report today.")))
             .cleanDetailed("Um, send the full report today", level: .light, deterministicText: "Um, send the full report today")
         #expect(outcome.candidate == "Send the report today.")
+        #expect(outcome.llmChangedWords == true)
         #expect(outcome.spanVerdicts["accepted:hesitation"] == 1)
         var entry = HistoryEntry(timestamp: Date(), raw: "", final: "", outcome: .inserted)
         var content = HistoryContent()

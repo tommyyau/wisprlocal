@@ -74,7 +74,7 @@ import Testing
         h.feed(seconds: 1.0)
         _ = h.stopRecording(keepWarm: true)
         h.feed(seconds: 0.4)
-        h.leaveWarm()                       // 60 s window expired
+        h.leaveWarm()                       // 30 s window expired
         #expect(h.startRecording() == false)
         h.feed(seconds: 1.2)
         let rec = h.stopRecording(keepWarm: false)

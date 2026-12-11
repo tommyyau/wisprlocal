@@ -20,7 +20,7 @@ import Testing
         ] {
             let (environment, pipeline) = await makeEnv(text: raw)
             let model = FakeCleanupModel(.reply(expected))
-            pipeline.cleaner = FoundationModelsCleaner(model: model)
+            pipeline.cleaner = FoundationModelsCleaner(gate: .alwaysCall, model: model)
             pipeline.cleanupLevel = { level }
             pipeline.useOnDeviceAI = { useAI }
             pipeline.styleFor = { _ in .casual }

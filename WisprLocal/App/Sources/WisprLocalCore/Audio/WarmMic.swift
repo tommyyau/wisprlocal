@@ -4,7 +4,7 @@ import Observation
 /// Keeps the microphone engine running between dictations so the next one doesn't lose its
 /// first word to engine start-up (~185 ms lost with voice processing off).
 ///
-/// - "Microphone readiness: Ready for 60 s after dictating" (default ON): warm for `MicWarmPolicy.window` after
+/// - "Microphone readiness: Ready for 30 s after dictating" (default ON): warm for `MicWarmPolicy.window` after
 ///   each dictation; a dictation inside the window gets the last 300 ms prepended and restarts
 ///   the window when it finishes. On expiry the engine stops and the ring is zeroed and freed.
 /// - "Always ready (mic stays on)" (default OFF): warm whenever allowed.

@@ -49,10 +49,8 @@ import Testing
     @Test func freeTextPromptAndBudget() throws {
         let raw = "well-known 3:30 $5 e.g."
         let prompt = FoundationModelsCleaner.semanticPrompt(for: raw, context: CleanupContext())
-        let data = try #require(prompt.split(separator: "\n", maxSplits: 1).last).data(using: .utf8)!
-        let fields = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        #expect(fields["dictation"] as? String == raw)
-        #expect(fields["tokens"] == nil)
+        #expect(prompt.contains("<dictation>\n" + raw + "\n</dictation>"))
+        #expect(!prompt.contains("tokenCount") && !prompt.contains("{"))
         #expect(FoundationModelsCleaner.responseTokenLimit(prompt) == PlanTokens(raw).surfaces.count * 2 + 64)
         #expect(!FoundationModelsCleaner.semanticInstructions(level: .light).contains("span"))
     }
@@ -67,7 +65,7 @@ import Testing
 
     @Test func sevenRejectedPlanRetainsLocalHistoryCandidate() async {
         let raw = "Send 5 copies to Bob, actually send copies to Alice"
-        let result = await FoundationModelsCleaner(model: FakeCleanupModel(.reply("Send copies to Alice."))).cleanDetailed(raw, level: .light, deterministicText: raw)
+        let result = await FoundationModelsCleaner(gate: .alwaysCall, model: FakeCleanupModel(.reply("Send copies to Alice."))).cleanDetailed(raw, level: .light, deterministicText: raw)
         #expect(result.text.contains("5 copies to Bob"))
         #expect(result.candidate == "Send copies to Alice.")
         #expect(result.spanVerdicts.keys.contains(where: { $0.hasPrefix("restored:") }))

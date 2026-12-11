@@ -49,15 +49,15 @@ import Foundation
         try dict.update(d)
         let (e, p) = await makeEnv(text: "Um I I ship kuber netties at 3, no wait, 4 period", dictionary: dict)
         let m = FakeCleanupModel(.reply("I ship Kubernetes at 4."))
-        p.cleaner = FoundationModelsCleaner(model: m, vocabulary: { dict.dictionary.vocabulary })
+        p.cleaner = FoundationModelsCleaner(gate: .alwaysCall, model: m, vocabulary: { dict.dictionary.vocabulary })
         p.backtrackEnabled = { true }
         p.styleFor = { _ in .casual }
         await dictate(p)
         #expect(e.inserter.inserted == ["I ship Kubernetes at 4"])
         let prompt = try #require(m.prompts.withLock { $0.first })
-        let json = try #require(prompt.split(separator: "\n", maxSplits: 1).last).data(using: .utf8)!
-        let fields = try #require(JSONSerialization.jsonObject(with: json) as? [String: Any])
-        let dictation = try #require(fields["dictation"] as? String)
+        let start = try #require(prompt.range(of: "<dictation>\n"))
+        let end = try #require(prompt.range(of: "\n</dictation>", options: .backwards))
+        let dictation = String(prompt[start.upperBound..<end.lowerBound])
         #expect(PlanTokens(dictation).surfaces == ["I", "ship", "Kubernetes", "at", "4"])
         #expect(!prompt.contains("no wait") && !prompt.contains("kuber netties") && !prompt.contains("I I"))
         let h = try #require(e.history.entries.last)
@@ -71,7 +71,7 @@ import Foundation
         p.contextProvider = FixedProvider(ContextSnapshot(candidates: [ContextCandidate("SecretName", kind: .name)], isCodeApp: false))
         p.cleanupContextAllowed = { _ in false }
         let m = FakeCleanupModel(.reply("Please send the report today."))
-        p.cleaner = FoundationModelsCleaner(model: m)
+        p.cleaner = FoundationModelsCleaner(gate: .alwaysCall, model: m)
         await dictate(p)
         let prompt = try #require(m.prompts.withLock { $0.first })
         #expect(!prompt.contains("Private context") && !prompt.contains("SecretName"))
@@ -83,7 +83,7 @@ import Foundation
         e.caret.context = CaretContext(preceding: String(repeating: "x", count: 450), elementID: 1)
         p.contextProvider = FixedProvider(ContextSnapshot(candidates: [ContextCandidate("Shaun", kind: .name)], isCodeApp: false))
         let m = FakeCleanupModel(.reply("Please send the report today."))
-        p.cleaner = FoundationModelsCleaner(model: m)
+        p.cleaner = FoundationModelsCleaner(gate: .alwaysCall, model: m)
         await dictate(p)
         let prompt = try #require(m.prompts.withLock { $0.first })
         #expect(prompt.contains("Shaun") && prompt.contains(String(repeating: "x", count: 300)))
@@ -96,7 +96,7 @@ import Foundation
     @Test func escDuringAIFormattingStopsEveryLaterStage() async throws {
         let (e, p) = await makeEnv(text: "Coffee at 2, actually 3.")
         let fm = GatedModel()
-        p.cleaner = FoundationModelsCleaner(model: fm)
+        p.cleaner = FoundationModelsCleaner(gate: .alwaysCall, model: fm)
         p.backtrackEnabled = { true }
         p.styleFor = { _ in .casual }
         p.autoSendRequested = { true }

@@ -404,7 +404,12 @@ extension HistoryStore {
     func readAll() -> [HistoryEntry] { queue.sync { readAllOnQueue() } }
 
     private func readAllOnQueue() -> [HistoryEntry] {
-        guard let data = try? String(contentsOf: fileURL, encoding: .utf8) else { return [] }
+        (try? Self.readEntries(from: fileURL)) ?? []
+    }
+
+    /// Read a history file without creating or modifying it. Ignore incomplete or invalid lines.
+    public static func readEntries(from url: URL) throws -> [HistoryEntry] {
+        let data = try String(contentsOf: url, encoding: .utf8)
         let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
         return data.split(separator: "\n").compactMap { line in
             let bytes = Data(line.utf8)

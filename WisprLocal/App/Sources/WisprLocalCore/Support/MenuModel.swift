@@ -9,8 +9,8 @@ import Foundation
 /// Live state the menu and the menu-bar icon are derived from.
 public struct MenuSnapshot: Equatable, Sendable {
     public enum MicReady: Equatable, Sendable {
-        /// Settings › Microphone › "Ready for 60 s after dictating" window, whole seconds left;
-        /// the menu shows "Mic Ready · 0:42 — Stop".
+        /// Settings › Microphone › "Ready for 30 s after dictating" window, whole seconds left;
+        /// the menu shows "Mic Ready · 0:22 — Stop".
         case window(secondsLeft: Int)
         /// Settings › Microphone › Microphone readiness: "Always on".
         case always
@@ -103,7 +103,7 @@ public enum MenuAttention: Equatable, Sendable {
     /// The one-line menu item: "Indicator Hidden — Show", or just the title when there is no action.
     public var label: String { actionTitle.map { "\(title) — \($0)" } ?? title }
 
-    /// "0:42" (m:ss).
+    /// "0:22" (m:ss).
     public static func clock(_ seconds: Int) -> String {
         let s = max(0, seconds)
         return "\(s / 60):" + String(format: "%02d", s % 60)

@@ -52,7 +52,7 @@ import Foundation
     @Test func constants() {
         #expect(MicWarmPolicy.samples(MicWarmPolicy.preRoll) == 4800)       // 300 ms @ 16 kHz
         #expect(MicWarmPolicy.samples(MicWarmPolicy.ringDuration) == 8000)  // 500 ms
-        #expect(MicWarmPolicy.window == 60)
+        #expect(MicWarmPolicy.window == 30)
     }
 
     /// The prepend: exactly the 300 ms before key-down, oldest first, then live audio, no gap.
@@ -106,9 +106,9 @@ import Foundation
         w.start()
         #expect(!w.isWarm && a.keepWarmAfterStop)
         w.dictationFinished()
-        #expect(w.isWarm && a.warm && w.secondsLeft == 60)
+        #expect(w.isWarm && a.warm && w.secondsLeft == 30)
         #expect(a.vpRequested == [true] && a.vpActive)
-        c.t += 60; w.tick()
+        c.t += 30; w.tick()
         #expect(!w.isWarm && !a.warm && w.lastDrop == .expired)
         #expect(!a.vpActive)
     }
@@ -186,11 +186,13 @@ import Foundation
         let (w, a, c, _) = make()
         #expect(a.keepWarmAfterStop, "recorder stays running after a stop while allowed")
         w.dictationFinished()
-        #expect(w.mode == .window(until: c.t.addingTimeInterval(60)) && a.warm && a.enters == 1)
+        #expect(w.mode == .window(until: c.t.addingTimeInterval(30)) && a.warm && a.enters == 1)
         c.t += 18; w.tick()
         w.dictationFinished()                          // dictation inside the window resets it
-        #expect(w.mode == .window(until: c.t.addingTimeInterval(60)))
-        c.t += 60; w.tick()
+        #expect(w.mode == .window(until: c.t.addingTimeInterval(30)))
+        c.t += 29; w.tick()
+        #expect(w.isWarm && a.warm && w.secondsLeft == 1)
+        c.t += 1; w.tick()
         #expect(w.mode == .off && !a.warm && a.leaves == 1 && w.lastDrop == .expired)
     }
 
@@ -245,7 +247,7 @@ import Foundation
         let (w, a, c, _) = make()
         a.warm = true                                   // e.g. a cancelled tap left it running
         w.tick()
-        #expect(w.mode == .window(until: c.t.addingTimeInterval(60)))
+        #expect(w.mode == .window(until: c.t.addingTimeInterval(30)))
     }
 
     @Test(arguments: [false, true])

@@ -11,7 +11,12 @@
       "light": "Hello there.",
       "medium": "Hello there."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Um, hello there.",
+    "parakeetModel": {
+      "light": "Hello there.",
+      "medium": "Hello there."
+    }
   },
   {
     "id": 2,
@@ -25,7 +30,12 @@
       "light": "I need the report.",
       "medium": "I need the report."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "I I need the report.",
+    "parakeetModel": {
+      "light": "I need the report.",
+      "medium": "I need the report."
+    }
   },
   {
     "id": 3,
@@ -39,7 +49,12 @@
       "light": "I'm ready.",
       "medium": "I'm ready."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "I'm I'm ready.",
+    "parakeetModel": {
+      "light": "I'm ready.",
+      "medium": "I'm ready."
+    }
   },
   {
     "id": 4,
@@ -53,7 +68,12 @@
       "light": "The build passed.",
       "medium": "The build passed."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "The the build passed.",
+    "parakeetModel": {
+      "light": "The build passed.",
+      "medium": "The build passed."
+    }
   },
   {
     "id": 5,
@@ -67,7 +87,12 @@
       "light": "We can ship.",
       "medium": "We can ship."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "We we can ship.",
+    "parakeetModel": {
+      "light": "We can ship.",
+      "medium": "We can ship."
+    }
   },
   {
     "id": 6,
@@ -81,7 +106,12 @@
       "light": "Go to London.",
       "medium": "Go to London."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Go to to London.",
+    "parakeetModel": {
+      "light": "Go to London.",
+      "medium": "Go to London."
+    }
   },
   {
     "id": 7,
@@ -95,7 +125,12 @@
       "light": "I think we can ship.",
       "medium": "I think we can ship."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "I think I think we can ship.",
+    "parakeetModel": {
+      "light": "I think we can ship.",
+      "medium": "I think we can ship."
+    }
   },
   {
     "id": 8,
@@ -109,7 +144,12 @@
       "light": "The build passed.",
       "medium": "The build passed."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "th- the build passed.",
+    "parakeetModel": {
+      "light": "The build passed.",
+      "medium": "The build passed."
+    }
   },
   {
     "id": 9,
@@ -123,7 +163,12 @@
       "light": "What happened?",
       "medium": "What happened?"
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "wh- what happened?",
+    "parakeetModel": {
+      "light": "What happened?",
+      "medium": "What happened?"
+    }
   },
   {
     "id": 10,
@@ -137,7 +182,12 @@
       "light": "Very very good.",
       "medium": "Very very good."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Very very good.",
+    "parakeetModel": {
+      "light": "Very very good.",
+      "medium": "Very very good."
+    }
   },
   {
     "id": 11,
@@ -151,7 +201,12 @@
       "light": "Really really fast.",
       "medium": "Really really fast."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Really really fast.",
+    "parakeetModel": {
+      "light": "Really really fast.",
+      "medium": "Really really fast."
+    }
   },
   {
     "id": 12,
@@ -165,7 +220,12 @@
       "light": "No no thanks.",
       "medium": "No no thanks."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "No no thanks.",
+    "parakeetModel": {
+      "light": "No no thanks.",
+      "medium": "No no thanks."
+    }
   },
   {
     "id": 13,
@@ -179,7 +239,12 @@
       "light": "Bye bye.",
       "medium": "Bye bye."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Bye bye.",
+    "parakeetModel": {
+      "light": "Bye bye.",
+      "medium": "Bye bye."
+    }
   },
   {
     "id": 14,
@@ -193,7 +258,12 @@
       "light": "I know that that is fine.",
       "medium": "I know that that is fine."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "I know that that is fine.",
+    "parakeetModel": {
+      "light": "I know that that is fine.",
+      "medium": "I know that that is fine."
+    }
   },
   {
     "id": 15,
@@ -207,7 +277,12 @@
       "light": "5 5 files.",
       "medium": "5 5 files."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "5 5 files.",
+    "parakeetModel": {
+      "light": "5 5 files.",
+      "medium": "5 5 files."
+    }
   },
   {
     "id": 16,
@@ -221,7 +296,12 @@
       "light": "He said “I I agree”.",
       "medium": "He said “I I agree”."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "He said “I I agree”.",
+    "parakeetModel": {
+      "light": "He said “I I agree”.",
+      "medium": "He said “I I agree”."
+    }
   },
   {
     "id": 17,
@@ -235,7 +315,12 @@
       "light": "Hello, world.",
       "medium": "Hello, world."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Hello, comma world.",
+    "parakeetModel": {
+      "light": "Hello, world.",
+      "medium": "Hello, world."
+    }
   },
   {
     "id": 18,
@@ -249,7 +334,12 @@
       "light": "Hello. Next task.",
       "medium": "Hello. Next task."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Hello period. Next task.",
+    "parakeetModel": {
+      "light": "Hello. Next task.",
+      "medium": "Hello. Next task."
+    }
   },
   {
     "id": 19,
@@ -263,7 +353,12 @@
       "light": "Hello. Next task.",
       "medium": "Hello. Next task."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Hello full stop. Next task.",
+    "parakeetModel": {
+      "light": "Hello. Next task.",
+      "medium": "Hello. Next task."
+    }
   },
   {
     "id": 20,
@@ -277,7 +372,12 @@
       "light": "Are you ready?",
       "medium": "Are you ready?"
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Are you ready question mark?",
+    "parakeetModel": {
+      "light": "Are you ready?",
+      "medium": "Are you ready?"
+    }
   },
   {
     "id": 21,
@@ -291,7 +391,12 @@
       "light": "Great!",
       "medium": "Great!"
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Great exclamation point!",
+    "parakeetModel": {
+      "light": "Great!",
+      "medium": "Great!"
+    }
   },
   {
     "id": 22,
@@ -305,7 +410,12 @@
       "light": "Great!",
       "medium": "Great!"
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Great exclamation mark!",
+    "parakeetModel": {
+      "light": "Great!",
+      "medium": "Great!"
+    }
   },
   {
     "id": 23,
@@ -319,7 +429,12 @@
       "light": "Items: milk and bread.",
       "medium": "Items: milk and bread."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Items: colon milk and bread.",
+    "parakeetModel": {
+      "light": "Items: milk and bread.",
+      "medium": "Items: milk and bread."
+    }
   },
   {
     "id": 24,
@@ -333,7 +448,12 @@
       "light": "Done; next task.",
       "medium": "Done; next task."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Done; semicolon next task.",
+    "parakeetModel": {
+      "light": "Done; next task.",
+      "medium": "Done; next task."
+    }
   },
   {
     "id": 25,
@@ -347,7 +467,12 @@
       "light": "Use a comma here.",
       "medium": "Use a comma here."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Use a comma here.",
+    "parakeetModel": {
+      "light": "Use a comma here.",
+      "medium": "Use a comma here."
+    }
   },
   {
     "id": 26,
@@ -361,7 +486,12 @@
       "light": "The period of time matters.",
       "medium": "The period of time matters."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "The period of time matters.",
+    "parakeetModel": {
+      "light": "The period of time matters.",
+      "medium": "The period of time matters."
+    }
   },
   {
     "id": 27,
@@ -375,7 +505,12 @@
       "light": "This period matters.",
       "medium": "This period matters."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "This period matters.",
+    "parakeetModel": {
+      "light": "This period matters.",
+      "medium": "This period matters."
+    }
   },
   {
     "id": 28,
@@ -389,7 +524,12 @@
       "light": "Press the dash key.",
       "medium": "Press the dash key."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Press the dash key.",
+    "parakeetModel": {
+      "light": "Press the dash key.",
+      "medium": "Press the dash key."
+    }
   },
   {
     "id": 29,
@@ -403,7 +543,12 @@
       "light": "A period of time.",
       "medium": "A period of time."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "A period of time.",
+    "parakeetModel": {
+      "light": "A period of time.",
+      "medium": "A period of time."
+    }
   },
   {
     "id": 30,
@@ -417,7 +562,12 @@
       "light": "Treat colon cancer.",
       "medium": "Treat colon cancer."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Treat colon cancer.",
+    "parakeetModel": {
+      "light": "Treat colon cancer.",
+      "medium": "Treat colon cancer."
+    }
   },
   {
     "id": 31,
@@ -431,7 +581,12 @@
       "light": "Say comma here.",
       "medium": "Say comma here."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Say literal comma here.",
+    "parakeetModel": {
+      "light": "Say comma here.",
+      "medium": "Say comma here."
+    }
   },
   {
     "id": 32,
@@ -445,7 +600,12 @@
       "light": "He said “hello”.",
       "medium": "He said “hello”."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "He said open quote hello close quote.",
+    "parakeetModel": {
+      "light": "He said “hello”.",
+      "medium": "He said “hello”."
+    }
   },
   {
     "id": 33,
@@ -459,7 +619,12 @@
       "light": "Use (notes).",
       "medium": "Use (notes)."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Use open paren notes close paren.",
+    "parakeetModel": {
+      "light": "Use (notes).",
+      "medium": "Use (notes)."
+    }
   },
   {
     "id": 34,
@@ -473,7 +638,12 @@
       "light": "Go — now.",
       "medium": "Go — now."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Go dash now.",
+    "parakeetModel": {
+      "light": "Go — now.",
+      "medium": "Go — now."
+    }
   },
   {
     "id": 35,
@@ -487,7 +657,12 @@
       "light": "Well-known.",
       "medium": "Well-known."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Well hyphen known.",
+    "parakeetModel": {
+      "light": "Well-known.",
+      "medium": "Well-known."
+    }
   },
   {
     "id": 36,
@@ -501,7 +676,12 @@
       "light": "Meet at 4.",
       "medium": "Meet at 4."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Meet at 3. No wait, 4.",
+    "parakeetModel": {
+      "light": "Meet at 4.",
+      "medium": "Meet at 4."
+    }
   },
   {
     "id": 37,
@@ -515,7 +695,12 @@
       "light": "Wednesday.",
       "medium": "Wednesday."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Tuesday. Actually, Wednesday.",
+    "parakeetModel": {
+      "light": "Wednesday.",
+      "medium": "Wednesday."
+    }
   },
   {
     "id": 38,
@@ -529,7 +714,12 @@
       "light": "At 4.",
       "medium": "At 4."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "At 3. Sorry I meant, 4.",
+    "parakeetModel": {
+      "light": "At 4.",
+      "medium": "At 4."
+    }
   },
   {
     "id": 39,
@@ -543,7 +733,12 @@
       "light": "Ship Monday.",
       "medium": "Ship Monday."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Ship Friday. Never mind. Ship Monday.",
+    "parakeetModel": {
+      "light": "Ship Monday.",
+      "medium": "Ship Monday."
+    }
   },
   {
     "id": 40,
@@ -557,7 +752,12 @@
       "light": "",
       "medium": ""
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Send report. Forget that.",
+    "parakeetModel": {
+      "light": "",
+      "medium": ""
+    }
   },
   {
     "id": 41,
@@ -571,7 +771,12 @@
       "light": "Please cancel that appointment.",
       "medium": "Please cancel that appointment."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Please cancel that appointment.",
+    "parakeetModel": {
+      "light": "Please cancel that appointment.",
+      "medium": "Please cancel that appointment."
+    }
   },
   {
     "id": 42,
@@ -585,7 +790,12 @@
       "light": "\n",
       "medium": "\n"
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "New line.",
+    "parakeetModel": {
+      "light": "\n",
+      "medium": "\n"
+    }
   },
   {
     "id": 43,
@@ -599,7 +809,12 @@
       "light": "We should ship the report today.",
       "medium": "We should ship the report today."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "So basically, we should like ship the report today.",
+    "parakeetModel": {
+      "light": "We should ship the report today.",
+      "medium": "We should ship the report today."
+    }
   },
   {
     "id": 44,
@@ -613,7 +828,12 @@
       "light": "She go to work every day.",
       "medium": "She go to work every day."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "She go to work every day.",
+    "parakeetModel": {
+      "light": "She go to work every day.",
+      "medium": "She go to work every day."
+    }
   },
   {
     "id": 45,
@@ -627,7 +847,12 @@
       "light": "Write me a poem about cats.",
       "medium": "Write me a poem about cats."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "Write me a poem about cats.",
+    "parakeetModel": {
+      "light": "Write me a poem about cats.",
+      "medium": "Write me a poem about cats."
+    }
   },
   {
     "id": 46,
@@ -641,7 +866,12 @@
       "light": "Send it to Sam instead.",
       "medium": "Send it to Sam instead."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "Send it to Alex. No wait, send it to Sam instead.",
+    "parakeetModel": {
+      "light": "Send it to Sam instead.",
+      "medium": "Send it to Sam instead."
+    }
   },
   {
     "id": 47,
@@ -655,7 +885,12 @@
       "light": "First, buy milk.\nSecond, call Sam.\nThird, send the report.",
       "medium": "First, buy milk.\nSecond, call Sam.\nThird, send the report."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "First, buy milk. Second, call Sam. Third, send the report.",
+    "parakeetModel": {
+      "light": "First, buy milk.\nSecond, call Sam.\nThird, send the report.",
+      "medium": "First, buy milk.\nSecond, call Sam.\nThird, send the report."
+    }
   },
   {
     "id": 48,
@@ -669,7 +904,12 @@
       "light": "Things to do:\n- Buy fresh milk for breakfast.\n- Call Sam about tomorrow's meeting.",
       "medium": "Things to do:\n- Buy fresh milk for breakfast.\n- Call Sam about tomorrow's meeting."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "Things to do: bullet point buy fresh milk for breakfast, bullet point call Sam about tomorrow's meeting.",
+    "parakeetModel": {
+      "light": "Things to do:\n- Buy fresh milk for breakfast.\n- Call Sam about tomorrow's meeting.",
+      "medium": "Things to do:\n- Buy fresh milk for breakfast.\n- Call Sam about tomorrow's meeting."
+    }
   },
   {
     "id": 49,
@@ -683,7 +923,12 @@
       "light": "We should send the report today.",
       "medium": "We should send the report today."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "So basically, we should send the report today.",
+    "parakeetModel": {
+      "light": "We should send the report today.",
+      "medium": "We should send the report today."
+    }
   },
   {
     "id": 50,
@@ -697,7 +942,12 @@
       "light": "We should send the report to legal today.",
       "medium": "We should send the report to legal today."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "We should like send the report to legal today.",
+    "parakeetModel": {
+      "light": "We should send the report to legal today.",
+      "medium": "We should send the report to legal today."
+    }
   },
   {
     "id": 51,
@@ -711,7 +961,12 @@
       "light": "I think we can finish the build today.",
       "medium": "I think we can finish the build today."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "I kind of think we can finish the build today.",
+    "parakeetModel": {
+      "light": "I think we can finish the build today.",
+      "medium": "I think we can finish the build today."
+    }
   },
   {
     "id": 52,
@@ -725,7 +980,12 @@
       "light": "I think the design looks good today.",
       "medium": "I think the design looks good today."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "I sort of think the design looks good today.",
+    "parakeetModel": {
+      "light": "I think the design looks good today.",
+      "medium": "I think the design looks good today."
+    }
   },
   {
     "id": 53,
@@ -739,7 +999,12 @@
       "light": "The report is ready for review today.",
       "medium": "The report is ready for review today."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "Well basically, the report is ready for review today.",
+    "parakeetModel": {
+      "light": "The report is ready for review today.",
+      "medium": "The report is ready for review today."
+    }
   },
   {
     "id": 54,
@@ -753,7 +1018,12 @@
       "light": "I was thinking we could call the team today.",
       "medium": "I was thinking we could call the team today."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "I was, I was thinking we could call the team today.",
+    "parakeetModel": {
+      "light": "I was thinking we could call the team today.",
+      "medium": "I was thinking we could call the team today."
+    }
   },
   {
     "id": 55,
@@ -767,7 +1037,12 @@
       "light": "We need the updated report for the meeting.",
       "medium": "We need the updated report for the meeting."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "We need, we need the updated report for the meeting.",
+    "parakeetModel": {
+      "light": "We need the updated report for the meeting.",
+      "medium": "We need the updated report for the meeting."
+    }
   },
   {
     "id": 56,
@@ -781,7 +1056,12 @@
       "light": "Please send the report to the team today.",
       "medium": "Please send the report to the team today."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "Please send, please send the report to the team today.",
+    "parakeetModel": {
+      "light": "Please send the report to the team today.",
+      "medium": "Please send the report to the team today."
+    }
   },
   {
     "id": 57,
@@ -795,7 +1075,12 @@
       "light": "Send it today please.",
       "medium": "Send it today please."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "Send it tomorrow. I mean, send it today please.",
+    "parakeetModel": {
+      "light": "Send it today please.",
+      "medium": "Send it today please."
+    }
   },
   {
     "id": 58,
@@ -809,7 +1094,12 @@
       "light": "Use the new draft for review.",
       "medium": "Use the new draft for review."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "Use the old draft. Actually, use the new draft for review.",
+    "parakeetModel": {
+      "light": "Use the new draft for review.",
+      "medium": "Use the new draft for review."
+    }
   },
   {
     "id": 59,
@@ -823,7 +1113,12 @@
       "light": "Meet at the entrance today.",
       "medium": "Meet at the entrance today."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "Meet in the lobby. Sorry, meet at the entrance today.",
+    "parakeetModel": {
+      "light": "Meet at the entrance today.",
+      "medium": "Meet at the entrance today."
+    }
   },
   {
     "id": 60,
@@ -837,7 +1132,12 @@
       "light": "First, review the plan.\nSecond, call the team.\nThird, send the report.",
       "medium": "First, review the plan.\nSecond, call the team.\nThird, send the report."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "First, review the plan. Second, call the team. Third, send the report.",
+    "parakeetModel": {
+      "light": "First, review the plan.\nSecond, call the team.\nThird, send the report.",
+      "medium": "First, review the plan.\nSecond, call the team.\nThird, send the report."
+    }
   },
   {
     "id": 61,
@@ -851,7 +1151,12 @@
       "light": "Buy apples, buy bread, and buy milk for breakfast.",
       "medium": "Buy apples, buy bread, and buy milk for breakfast."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "Buy apples and buy bread and buy milk for breakfast.",
+    "parakeetModel": {
+      "light": "Buy apples, buy bread, and buy milk for breakfast.",
+      "medium": "Buy apples, buy bread, and buy milk for breakfast."
+    }
   },
   {
     "id": 62,
@@ -865,7 +1170,12 @@
       "light": "First, send the report.\nSecond, call the team.",
       "medium": "First, send the report.\nSecond, call the team."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "So basically, first send the report. Second, call the team.",
+    "parakeetModel": {
+      "light": "First, send the report.\nSecond, call the team.",
+      "medium": "First, send the report.\nSecond, call the team."
+    }
   },
   {
     "id": 63,
@@ -879,7 +1189,12 @@
       "light": "We need the report and the updated plan today.",
       "medium": "We need the report and the updated plan today."
     },
-    "deterministic": false
+    "deterministic": false,
+    "parakeet": "We need, uh, the report and basically the updated plan today.",
+    "parakeetModel": {
+      "light": "We need the report and the updated plan today.",
+      "medium": "We need the report and the updated plan today."
+    }
   },
   {
     "id": 64,
@@ -893,7 +1208,12 @@
       "light": "I do not agree with the 5 proposals.",
       "medium": "I do not agree with the 5 proposals."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "I do not agree with the 5 proposals.",
+    "parakeetModel": {
+      "light": "I do not agree with the 5 proposals.",
+      "medium": "I do not agree with the 5 proposals."
+    }
   },
   {
     "id": 65,
@@ -907,7 +1227,12 @@
       "light": "I can't come.",
       "medium": "I can't come."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "I can't come.",
+    "parakeetModel": {
+      "light": "I can't come.",
+      "medium": "I can't come."
+    }
   },
   {
     "id": 66,
@@ -921,7 +1246,12 @@
       "light": "I will definitely come.",
       "medium": "I will definitely come."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "I will definitely come.",
+    "parakeetModel": {
+      "light": "I will definitely come.",
+      "medium": "I will definitely come."
+    }
   },
   {
     "id": 67,
@@ -935,7 +1265,12 @@
       "light": "Coffee with sugar.",
       "medium": "Coffee with sugar."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Coffee with sugar.",
+    "parakeetModel": {
+      "light": "Coffee with sugar.",
+      "medium": "Coffee with sugar."
+    }
   },
   {
     "id": 68,
@@ -949,7 +1284,12 @@
       "light": "Meet before lunch.",
       "medium": "Meet before lunch."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Meet before lunch.",
+    "parakeetModel": {
+      "light": "Meet before lunch.",
+      "medium": "Meet before lunch."
+    }
   },
   {
     "id": 69,
@@ -963,7 +1303,12 @@
       "light": "Hi Bob, sorry for the delay. The invoice total is 450 dollars.",
       "medium": "Hi Bob, sorry for the delay. The invoice total is 450 dollars."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Hi Bob, sorry for the delay. The invoice total is 450 dollars.",
+    "parakeetModel": {
+      "light": "Hi Bob, sorry for the delay. The invoice total is 450 dollars.",
+      "medium": "Hi Bob, sorry for the delay. The invoice total is 450 dollars."
+    }
   },
   {
     "id": 70,
@@ -977,7 +1322,12 @@
       "light": "Thanks, no rush. Please send the 5 contracts to legal and copy Jane.",
       "medium": "Thanks, no rush. Please send the 5 contracts to legal and copy Jane."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Thanks, no rush. Please send the 5 contracts to legal and copy Jane.",
+    "parakeetModel": {
+      "light": "Thanks, no rush. Please send the 5 contracts to legal and copy Jane.",
+      "medium": "Thanks, no rush. Please send the 5 contracts to legal and copy Jane."
+    }
   },
   {
     "id": 71,
@@ -991,7 +1341,12 @@
       "light": "Yes, cancel that.",
       "medium": "Yes, cancel that."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Yes, cancel that.",
+    "parakeetModel": {
+      "light": "Yes, cancel that.",
+      "medium": "Yes, cancel that."
+    }
   },
   {
     "id": 72,
@@ -1005,7 +1360,12 @@
       "light": "Okay, never mind.",
       "medium": "Okay, never mind."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Okay, never mind.",
+    "parakeetModel": {
+      "light": "Okay, never mind.",
+      "medium": "Okay, never mind."
+    }
   },
   {
     "id": 73,
@@ -1019,7 +1379,12 @@
       "light": "Oh, never mind, found it.",
       "medium": "Oh, never mind, found it."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Oh, never mind, found it.",
+    "parakeetModel": {
+      "light": "Oh, never mind, found it.",
+      "medium": "Oh, never mind, found it."
+    }
   },
   {
     "id": 74,
@@ -1033,7 +1398,12 @@
       "light": "Never mind, I'll do it myself.",
       "medium": "Never mind, I'll do it myself."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Never mind, I'll do it myself.",
+    "parakeetModel": {
+      "light": "Never mind, I'll do it myself.",
+      "medium": "Never mind, I'll do it myself."
+    }
   },
   {
     "id": 75,
@@ -1047,7 +1417,12 @@
       "light": "The notice period is 30 days.",
       "medium": "The notice period is 30 days."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "The notice period is 30 days.",
+    "parakeetModel": {
+      "light": "The notice period is 30 days.",
+      "medium": "The notice period is 30 days."
+    }
   },
   {
     "id": 76,
@@ -1061,7 +1436,12 @@
       "light": "The grace period is 30 days.",
       "medium": "The grace period is 30 days."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "The grace period is 30 days.",
+    "parakeetModel": {
+      "light": "The grace period is 30 days.",
+      "medium": "The grace period is 30 days."
+    }
   },
   {
     "id": 77,
@@ -1075,7 +1455,12 @@
       "light": "The billing period is 30 days.",
       "medium": "The billing period is 30 days."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "The billing period is 30 days.",
+    "parakeetModel": {
+      "light": "The billing period is 30 days.",
+      "medium": "The billing period is 30 days."
+    }
   },
   {
     "id": 78,
@@ -1089,7 +1474,12 @@
       "light": "The time period is 30 days.",
       "medium": "The time period is 30 days."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "The time period is 30 days.",
+    "parakeetModel": {
+      "light": "The time period is 30 days.",
+      "medium": "The time period is 30 days."
+    }
   },
   {
     "id": 79,
@@ -1103,7 +1493,12 @@
       "light": "The Victorian period.",
       "medium": "The Victorian period."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "The Victorian period.",
+    "parakeetModel": {
+      "light": "The Victorian period.",
+      "medium": "The Victorian period."
+    }
   },
   {
     "id": 80,
@@ -1117,7 +1512,12 @@
       "light": "We use the Oxford comma.",
       "medium": "We use the Oxford comma."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "We use the Oxford comma.",
+    "parakeetModel": {
+      "light": "We use the Oxford comma.",
+      "medium": "We use the Oxford comma."
+    }
   },
   {
     "id": 81,
@@ -1131,7 +1531,12 @@
       "light": "Use comma separated values.",
       "medium": "Use comma separated values."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Use comma separated values.",
+    "parakeetModel": {
+      "light": "Use comma separated values.",
+      "medium": "Use comma separated values."
+    }
   },
   {
     "id": 82,
@@ -1145,7 +1550,12 @@
       "light": "A big question mark.",
       "medium": "A big question mark."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "A big question mark.",
+    "parakeetModel": {
+      "light": "A big question mark.",
+      "medium": "A big question mark."
+    }
   },
   {
     "id": 83,
@@ -1159,7 +1569,12 @@
       "light": "Make a quick dash to the store.",
       "medium": "Make a quick dash to the store."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Make a quick dash to the store.",
+    "parakeetModel": {
+      "light": "Make a quick dash to the store.",
+      "medium": "Make a quick dash to the store."
+    }
   },
   {
     "id": 84,
@@ -1173,7 +1588,12 @@
       "light": "That's it. Period.",
       "medium": "That's it. Period."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "That's it. Period.",
+    "parakeetModel": {
+      "light": "That's it. Period.",
+      "medium": "That's it. Period."
+    }
   },
   {
     "id": 85,
@@ -1187,7 +1607,12 @@
       "light": "5 - 3.",
       "medium": "5 - 3."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "5 - 3.",
+    "parakeetModel": {
+      "light": "5 - 3.",
+      "medium": "5 - 3."
+    }
   },
   {
     "id": 86,
@@ -1201,7 +1626,12 @@
       "light": "E.g. the.",
       "medium": "E.g. the."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "e.g. the.",
+    "parakeetModel": {
+      "light": "E.g. the.",
+      "medium": "E.g. the."
+    }
   },
   {
     "id": 87,
@@ -1215,7 +1645,12 @@
       "light": "What it is is a scam.",
       "medium": "What it is is a scam."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "What it is is a scam.",
+    "parakeetModel": {
+      "light": "What it is is a scam.",
+      "medium": "What it is is a scam."
+    }
   },
   {
     "id": 88,
@@ -1229,7 +1664,12 @@
       "light": "Will will be there.",
       "medium": "Will will be there."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Will will be there.",
+    "parakeetModel": {
+      "light": "Will will be there.",
+      "medium": "Will will be there."
+    }
   },
   {
     "id": 89,
@@ -1243,7 +1683,12 @@
       "light": "The food was so so.",
       "medium": "The food was so so."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "The food was so so.",
+    "parakeetModel": {
+      "light": "The food was so so.",
+      "medium": "The food was so so."
+    }
   },
   {
     "id": 90,
@@ -1257,7 +1702,12 @@
       "light": "Check in in five minutes.",
       "medium": "Check in in five minutes."
     },
-    "deterministic": true
+    "deterministic": true,
+    "parakeet": "Check in in five minutes.",
+    "parakeetModel": {
+      "light": "Check in in five minutes.",
+      "medium": "Check in in five minutes."
+    }
   },
   {
     "id": 91,
@@ -1270,6 +1720,68 @@
     "model": {
       "light": "Turn it on on Monday.",
       "medium": "Turn it on on Monday."
+    },
+    "deterministic": true,
+    "parakeet": "Turn it on on Monday.",
+    "parakeetModel": {
+      "light": "Turn it on on Monday.",
+      "medium": "Turn it on on Monday."
+    }
+  },
+  {
+    "id": 92,
+    "raw": "Send it to Alex. No wait, uh send it to Sam.",
+    "parakeet": "Send it to Alex. No wait, uh send it to Sam.",
+    "rules": {
+      "verbatim": "Send it to Alex. No wait send it to Sam.",
+      "light": "Send it to Sam.",
+      "medium": "Send it to Sam."
+    },
+    "model": {
+      "light": "Send it to Sam.",
+      "medium": "Send it to Sam."
+    },
+    "parakeetModel": {
+      "light": "Send it to Sam.",
+      "medium": "Send it to Sam."
+    },
+    "deterministic": true
+  },
+  {
+    "id": 93,
+    "raw": "I bought some apples, comma pears, comma, milk period.",
+    "parakeet": "I bought some apples, comma pears, comma, milk period.",
+    "rules": {
+      "verbatim": "I bought some apples, comma pears, comma, milk period.",
+      "light": "I bought some apples, pears, milk.",
+      "medium": "I bought some apples, pears, milk."
+    },
+    "model": {
+      "light": "I bought some apples, pears, milk.",
+      "medium": "I bought some apples, pears, milk."
+    },
+    "parakeetModel": {
+      "light": "I bought some apples, pears, milk.",
+      "medium": "I bought some apples, pears, milk."
+    },
+    "deterministic": true
+  },
+  {
+    "id": 94,
+    "raw": "Ship it Friday. Actually, ship it Monday.",
+    "parakeet": "Ship it Friday. Actually, ship it Monday.",
+    "rules": {
+      "verbatim": "Ship it Friday. Actually, ship it Monday.",
+      "light": "Ship it Monday.",
+      "medium": "Ship it Monday."
+    },
+    "model": {
+      "light": "Ship it Monday.",
+      "medium": "Ship it Monday."
+    },
+    "parakeetModel": {
+      "light": "Ship it Monday.",
+      "medium": "Ship it Monday."
     },
     "deterministic": true
   }

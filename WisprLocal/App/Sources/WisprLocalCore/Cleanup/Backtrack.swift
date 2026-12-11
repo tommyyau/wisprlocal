@@ -55,8 +55,9 @@ public enum Backtrack {
 
     /// Applies every unambiguous correction (repeatedly, so "2, no, 3, no, 4" → "4").
     public static func apply(_ input: String) -> Result {
-        var t = input
-        var applied = false
+        let sentence = sentenceCorrections(input)
+        var t = sentence.text
+        var applied = sentence.applied
         var searchFrom = 0
         var guardCount = 0
         while guardCount < 50, let m = pattern.firstMatch(in: t, range: NSRange(location: searchFrom, length: (t as NSString).length - searchFrom)) {
@@ -80,6 +81,42 @@ public enum Backtrack {
             }
         }
         return Result(text: t, applied: applied)
+    }
+
+    /// Full parallel restatement with exactly one same-type slot change.
+    /// Shares the projection's protected-counterpart check and never reaches earlier sentences.
+    static func sentenceCorrections(_ input: String) -> Result {
+        var text = input, applied = false
+        for _ in 0..<50 {
+            let tokens = PlanTokens(text), n = tokens.keys.count
+            var changed = false
+            for cue in tokens.keys.indices where cue > 0 && tokens.gaps[cue - 1].contains(where: { ".!?".contains($0) }) {
+                guard let phrase = PlanValidator.cues.first(where: {
+                    cue + $0.count < n && tokens.keys[cue..<cue + $0.count].elementsEqual($0)
+                }) else { continue }
+                let start = (0..<cue - 1).last(where: { tokens.gaps[$0].contains(where: { ".!?\n".contains($0) }) }).map { $0 + 1 } ?? 0
+                let post = cue + phrase.count
+                let end = (post..<n).first(where: { tokens.gaps[$0].contains(where: { ".!?;\n".contains($0) }) }).map { $0 + 1 } ?? n
+                guard !(start..<end).contains(where: tokens.quotedIndices.contains),
+                      PlanValidator.retractionReason(tokens, range: start..<cue, cueEnd: post, postEnd: end,
+                                                     clauseStarts: [start], terms: []) == nil else { continue }
+                if phrase != ["scratch", "that"] {
+                    guard cue - start == end - post else { continue }
+                    let differences = (0..<cue - start).filter { tokens.keys[start + $0] != tokens.keys[post + $0] }
+                    guard differences.count == 1, let offset = differences.first,
+                          accepts(v1: tokens.surfaces[start + offset], v2: tokens.surfaces[post + offset],
+                                  before: tokens.surfaces[start..<start + offset].joined(separator: " ") + " ",
+                                  after: tokens.gaps[post + offset]) else { continue }
+                }
+                let prefix = tokens.prefix + (0..<start).map { tokens.surfaces[$0] + tokens.gaps[$0] }.joined()
+                var replacement = (post..<n).map { tokens.surfaces[$0] + tokens.gaps[$0] }.joined()
+                replacement = replacement.prefix(1).uppercased() + replacement.dropFirst()
+                text = prefix + replacement
+                applied = true; changed = true; break
+            }
+            if !changed { break }
+        }
+        return Result(text: text, applied: applied)
     }
 
     static func accepts(v1: String, v2: String, before: String, after: String) -> Bool {

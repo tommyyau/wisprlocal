@@ -19,11 +19,14 @@ import Testing
             return
         }
         print("VP | state | trial | engineStartMs | keyDownToCaptureMs | keyDownToHUDMs")
-        for vp in [false, true] {
-            for warm in [false, true] {
+        let rawOnly = ProcessInfo.processInfo.environment["WISPRLOCAL_START_BENCH_RAW_ONLY"] == "1"
+        for vp in rawOnly ? [false] : [false, true] {
+            for state in ["cold", "warm", "expired"] {
                 for trial in 1...3 {
-                    let rec: StartBenchmarkCapturing = ProductionStartBenchRecorder(vp: vp)
-                    if warm {
+                    let rec = ProductionStartBenchRecorder(vp: vp)
+                    if state == "expired" {
+                        try await rec.expireReadiness()
+                    } else if state == "warm" {
                         do { try await rec.prime() } catch {
                             await rec.close()
                             print("START_BENCH SKIP: warm input could not start")
@@ -31,6 +34,7 @@ import Testing
                         }
                         try await Task.sleep(for: .seconds(1)) // settle VPIO before the warm trial
                     }
+                    if state == "cold" { try rec.prepareCold() }
                     let (e, p) = await makeEnv(audio: rec)
                     let clock = SystemPipelineClock(); p.pipelineClock = clock
                     let down = clock.now
@@ -44,7 +48,7 @@ import Testing
                     await rec.close()
                     let hud = e.history.entries.last?.latencies.keyDownToHUDMs
                     func cell(_ v: Double?) -> String { v.map { String(format: "%.2f", $0) } ?? "unavailable" }
-                    print("\(vp ? "on" : "off") | \(warm ? "warm via readiness window" : "cold") | \(trial) | \(cell(rec.engineMs)) | \(cell(captured)) | \(cell(hud))")
+                    print("\(vp ? "on" : "off") | \(state == "warm" ? "warm via readiness window" : state == "expired" ? "after readiness expiry" : "prepared cold") | \(trial) | \(cell(rec.engineMs)) | \(cell(captured)) | \(cell(hud))")
                     if captured == nil {
                         print("START_BENCH unavailable capture: input failed or no non-zero audio within 10 s; continuing other trials")
                     }
@@ -110,6 +114,19 @@ import Testing
         let controller = WarmMicController(audio: recorder, keepReady: { true }, alwaysReady: { false })
         controller.dictationFinished()
         guard controller.isWarm && recorder.isWarm else { throw AudioError.startFailed("readiness window did not arm") }
+    }
+    func prepareCold() throws { try recorder.prepare() }
+    func expireReadiness() async throws {
+        try await prime()
+        var now = Date(timeIntervalSince1970: 1_000_000)
+        let controller = WarmMicController(audio: recorder, keepReady: { true }, alwaysReady: { false }, now: { now })
+        controller.dictationFinished()
+        now += MicWarmPolicy.window
+        controller.tick()
+        recorder.drainQueueForTesting()
+        recorder.drainQueueForTesting()
+        #expect(!controller.isWarm && !recorder.isWarm)
+        #expect(recorder.warmSamplesForTesting().isEmpty)
     }
     func close() async { recorder.keepWarmAfterStop = false; recorder.leaveWarm(); _ = await recorder.stop(tail: .zero) }
     func stop(tail: Duration) async -> [Float] { await recorder.stop(tail: tail) }

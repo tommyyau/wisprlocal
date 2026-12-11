@@ -88,7 +88,7 @@ import Testing
         let ins = PasteInserter(pasteboard: board(), restoreDelay: .milliseconds(1),
                                 postPaste: { heldAtPost = held }, clock: SystemPipelineClock(),
                                 target: { Self.codex },
-                                modifiersHeld: { heldPolls += 1; if heldPolls >= 4 { held = false }; return held })
+                                modifiersHeld: { _ in heldPolls += 1; if heldPolls >= 4 { held = false }; return held })
         try await ins.insert("dictated")
         #expect(heldAtPost == false, "Cmd-V must not be posted while 🌐 is down (hands-free stop commits on key-down)")
         #expect(heldPolls >= 4)
@@ -97,7 +97,7 @@ import Testing
     @Test func givesUpWaitingAfterTheBound() async throws {
         var posted = 0
         let ins = PasteInserter(pasteboard: board(), restoreDelay: .milliseconds(1), postPaste: { posted += 1 },
-                                clock: SystemPipelineClock(), target: { Self.codex }, modifiersHeld: { true })
+                                clock: SystemPipelineClock(), target: { Self.codex }, modifiersHeld: { _ in true })
         ins.maxModifierWait = .milliseconds(60)
         try await ins.insert("dictated")
         #expect(posted == 1, "a stuck modifier delays the paste, never drops it")
@@ -438,7 +438,7 @@ extension PasteReliabilityTests {
         let pb = board(), clock = ManualClock()
         let held = LiveValue(false)
         let paste = PasteInserter(pasteboard: pb, restoreDelay: .seconds(1), postPaste: {}, clock: clock,
-                                 modifiersHeld: { held.value })
+                                 modifiersHeld: { _ in held.value })
         try await paste.insert("First")
         held.set(true)
         let task = Task { try await paste.insert("Second") }

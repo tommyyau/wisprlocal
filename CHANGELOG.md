@@ -4,9 +4,20 @@ All notable changes to WisprLocal are recorded here. The format follows [Keep a 
 
 ## Unreleased
 
+- Paste immediately when Shift is the only modifier held for auto-send. Keep the existing wait for Globe/Fn, Control and Option.
+- On-device AI cleanup runs only when the rule-based text is under 50 words and still contains an immediate repeated phrase or an explicit retraction such as “I mean”, “or rather”, “no wait” or “scratch that”. Otherwise the app uses the rule-based text with no model wait.
+- Record whether AI projection changed words, how long paste waited for modifiers and which app build produced the entry.
+- Add `swift run WisprLocalReplay --latency-report [path]` for weekly latency and cleanup metrics from local history.
+
+- Shorten microphone readiness after dictation to 30 seconds. Keep the 300 ms pre-roll and warm-start path, and stop the mic and clear the buffer when the window expires.
+
 - Identify the app holding macOS Secure Input and provide recovery help instead of assuming the current field is a password. Keep recording/insertion protection intact, and check Secure Input before arming microphone readiness. Explain cold-start latency with noise reduction and the Always on readiness option.
 
 - Fix repeated commas when speech recognition punctuates a spoken comma command. Absorb matching punctuation around converted commands while preserving unrelated punctuation and noun uses; cover rule cleanup, model projection and final insertion with AI enabled and disabled.
+
+- Round 8: share the production plain-text cleanup prompt with the benchmark; label local context as reference-only and reject prompt/context echoes as `llm-echo`, returning rules. Absorb matching ASR punctuation around spoken commands and validate corrections across exactly one preceding sentence, retaining protected counterparts and earlier sentences.
+- Retain the 91 cleanup originals, add 91 authored Parakeet-shaped variants and three synthetic field regressions. Benchmark both input shapes with/without prior-field text and three spellings; report quality, echo count (zero required), and p50/p95 latency per condition. Headline is Parakeet-shaped with context. The old 52/91 result used non-production-shaped input without production context.
+- Add opt-in `WISPRLOCAL_REPLAY_DEBUG=1` local WAV replay through ASR, rules and real Foundation Models cleanup with the production prompt and empty synthetic context. Per-file raw/final/verdict/echo/latency print to stdout only; private recordings and transcripts are not repository fixtures.
 
 - Phase A round 6: preserve existing input terminators and commas; block new sentence endings inside negation or auxiliary/verb continuations. Require incomplete false starts and protect parallel clauses, names and terms; compare subject predicates for explicit corrections. Return the exact rule floor for low alignment or mostly restored omissions. Share the short-input deletion budget and unfinished-placement check; render lists with an optional header; recognize spoken “period” after -ing/-al words at sentence boundaries. Record `llm-projected` and final accepted/restored span counts. Remove the whole-plan validator and injected-cleaner guard, test at the model boundary, and move strict latency gates into the opt-in benchmark while retaining 100 ms regression bounds.
 

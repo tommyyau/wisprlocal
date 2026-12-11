@@ -55,8 +55,8 @@ struct PreRollRing: Sendable {
 
 /// Timing constants for the warm mic.
 public enum MicWarmPolicy {
-    /// How long the mic stays ready after a dictation ("Microphone readiness: Ready for 60 s after dictating").
-    public static let window: TimeInterval = 60
+    /// How long the mic stays ready after a dictation ("Microphone readiness: Ready for 30 s after dictating").
+    public static let window: TimeInterval = 30
     /// Ring length kept in memory.
     public static let ringDuration: Duration = .milliseconds(500)
     /// Prepended to a recording that starts while warm.

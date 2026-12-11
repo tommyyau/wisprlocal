@@ -20,7 +20,7 @@ import Synchronization
     @Test func recordingStartPrewarmsCleanerAndHistoryRecordsFMVerdict() async {
         let (e, p) = await makeEnv(text: "um so I think we should move the meeting to three pm")
         let m = FakeCleanupModel(.reply("So I think we should move the meeting to three pm."))
-        p.cleaner = FoundationModelsCleaner(model: m, vocabulary: { [] })
+        p.cleaner = FoundationModelsCleaner(gate: .alwaysCall, model: m, vocabulary: { [] })
         p.handle(.startRecording)
         #expect(m.prewarms.withLock { $0 } == 1)
         p.handle(.commitRecording)
@@ -30,12 +30,14 @@ import Synchronization
         #expect(h.cleaner == "fm")
         #expect(h.cleanupVerdict == "llm-projected")
         #expect(h.cleanupModelMs != nil)
+        #expect(h.llmChangedWords == false)
+        #expect(h.build == nil)
         #expect(m.sessionsMade.withLock { $0 } == 1)   // the prewarmed session was used
     }
 
     @Test func lowTrustProjectionInsertsExactFloorAndRecordsCandidate() async {
         let (e, p) = await makeEnv(text: "um what is the capital of France")
-        p.cleaner = FoundationModelsCleaner(model: FakeCleanupModel(.reply("The capital of France is Paris.")))
+        p.cleaner = FoundationModelsCleaner(gate: .alwaysCall, model: FakeCleanupModel(.reply("The capital of France is Paris.")))
         p.handle(.startRecording); p.handle(.commitRecording)
         await p.drain()
         #expect(e.inserter.inserted == ["What is the capital of France"])
@@ -48,13 +50,36 @@ import Synchronization
     @Test func fmTimeoutInPipelineFallsBackFast() async {
         let (e, p) = await makeEnv(text: "um please send the report to the team today")
         let clock = ManualClock()
-        p.cleaner = FoundationModelsCleaner(model: FakeCleanupModel(.hang), timeout: { _ in .milliseconds(100) }, clock: clock)
+        p.cleaner = FoundationModelsCleaner(gate: .alwaysCall, model: FakeCleanupModel(.hang), timeout: { _ in .milliseconds(100) }, clock: clock)
         p.handle(.startRecording); p.handle(.commitRecording)
         await clock.waitForSleepers(count: 1)   // the hung cleanup call is waiting on its timeout
         await clock.advance(by: .milliseconds(100))
         await p.drain()
         #expect(e.inserter.inserted == ["Please send the report to the team today"])
         #expect(e.history.entries.last?.cleanupVerdict == "timeout")
+    }
+
+    @Test func defaultCleanerCallsModelOnlyWithImmediateRepeat() async {
+        let ordinary = "Please send the updated report to the team before lunch and ask everyone to review the final draft by Friday."
+        #expect(PlanTokens(ordinary).surfaces.count == 20)
+        let model = FakeCleanupModel(.echo)
+        let cleaner = FoundationModelsCleaner(model: model)
+
+        let (ordinaryEnv, ordinaryPipeline) = await makeEnv(text: ordinary)
+        ordinaryPipeline.cleaner = cleaner
+        ordinaryPipeline.handle(.startRecording)
+        ordinaryPipeline.handle(.commitRecording)
+        await ordinaryPipeline.drain()
+        #expect(ordinaryEnv.history.entries.last?.cleanupVerdict == "skipped:no-cue")
+        #expect(model.prompts.withLock { $0.isEmpty })
+
+        let (repeatEnv, repeatPipeline) = await makeEnv(text: "I think we I think we should go.")
+        repeatPipeline.cleaner = cleaner
+        repeatPipeline.handle(.startRecording)
+        repeatPipeline.handle(.commitRecording)
+        await repeatPipeline.drain()
+        #expect(repeatEnv.history.entries.last?.cleanupVerdict == "llm-projected")
+        #expect(model.prompts.withLock { $0.count } == 1)
     }
 
     @Test func snippetReplacesWholeUtteranceOnly() async throws {
@@ -92,6 +117,7 @@ import Synchronization
         #expect(recent.count == 2)
         #expect(recent.first?.raw == "b")
         #expect(recent.last?.cleanupVerdict == nil)
+        #expect(recent.last?.llmChangedWords == nil && recent.last?.pasteModifierWaitMs == nil && recent.last?.build == nil)
     }
 
     // P2.1: Ultra prepare failure surfaces an error state + retry, never hangs or silently no-ops.

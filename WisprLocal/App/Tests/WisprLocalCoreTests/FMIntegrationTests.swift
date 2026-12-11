@@ -37,7 +37,7 @@ enum S3Corpus {
 
     @Test(.enabled(if: available && bench, "Apple Intelligence model not available"))
     func realModelCleansAndNeverAnswers() async {
-        let c = FoundationModelsCleaner(timeout: { _ in .seconds(10) }, vocabulary: { S3Corpus.vocabulary })
+        let c = FoundationModelsCleaner(gate: .alwaysCall, timeout: { _ in .seconds(10) }, vocabulary: { S3Corpus.vocabulary })
         c.prepareForDictation()
         let r1 = await c.cleanDetailed("send it tuesday no wait wednesday morning")
         #expect(!r1.text.isEmpty)
@@ -56,7 +56,7 @@ enum S3Corpus {
     /// Prints final delivered text and plan verdict; production timeout/fallback apply.
     @Test(.enabled(if: available && bench, "set WISPRLOCAL_FM_BENCH=1 (and model available)"))
     func corpusBenchmark() async {
-        let cleaner = FoundationModelsCleaner(vocabulary: { S3Corpus.vocabulary })
+        let cleaner = FoundationModelsCleaner(gate: .alwaysCall, vocabulary: { S3Corpus.vocabulary })
         var times: [Double] = [], accepted = 0
         for sample in S3Corpus.samples {
             cleaner.prepareForDictation(level: .light)
@@ -88,7 +88,7 @@ enum S3Corpus {
     /// prewarm at "hotkey down" + 400 ms of "speech"): S3 corpus + 12 realistic Parakeet-style inputs.
     @Test(.enabled(if: available && bench, "set WISPRLOCAL_FM_BENCH=1 (and model available)"))
     func productionCleanerRerun() async {
-        let c = FoundationModelsCleaner(vocabulary: { S3Corpus.vocabulary })
+        let c = FoundationModelsCleaner(gate: .alwaysCall, vocabulary: { S3Corpus.vocabulary })
         _ = await c.cleanDetailed("warm up the model with one call please")  // first-call cost excluded
         for (name, inputs) in [("S3", S3Corpus.samples.map(\.raw)), ("REAL", Self.realistic)] {
             var accepted = 0, lines: [String] = [], ms: [Double] = []

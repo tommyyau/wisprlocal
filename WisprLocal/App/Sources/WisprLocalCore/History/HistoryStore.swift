@@ -124,6 +124,8 @@ public struct HistoryEntry: Codable, Sendable, Equatable, Identifiable {
     public var cleanupCandidate: String?
     /// FM call latency (ms), when called.
     public var cleanupModelMs: Double?
+    /// Whether projection changed the rules floor’s word tokens.
+    public var llmChangedWords: Bool?
     /// Trigger of the snippet that replaced the utterance.
     public var snippetTrigger: String?
     /// Smart join: how the text was joined to the caret context ("ax:<adjusted>" / "fallback:space"),
@@ -155,6 +157,9 @@ public struct HistoryEntry: Codable, Sendable, Equatable, Identifiable {
     public var pasteVerified: Bool?
     public var pasteRetried: Bool?
     public var pasteRestoreDelayMs: Double?
+    public var pasteModifierWaitMs: Double?
+    /// The recording app’s bundle build version.
+    public var build: String?
     /// Per-app style applied as the last pass ("formal", "casual", "veryCasual", "code"); nil = none.
     public var style: String?
     /// Opt-in backtrack replaced a restated value ("at 2, actually 3" → "at 3"). Heard vs
@@ -183,10 +188,10 @@ public struct HistoryEntry: Codable, Sendable, Equatable, Identifiable {
 extension HistoryEntry {
     enum CodingKeys: String, CodingKey {
         case id, timestamp, raw, final, engine, cleaner, audioDuration, speechDuration, latencies, frontmostApp,
-             insertionStrategy, outcome, note, cleanupVerdict, cleanupCandidate, cleanupSpanVerdicts, cleanupModelMs, snippetTrigger, join,
+             insertionStrategy, outcome, note, cleanupVerdict, cleanupCandidate, cleanupSpanVerdicts, cleanupModelMs, llmChangedWords, snippetTrigger, join,
              rawWordCount, language, voiceProcessingActive, zeroFraction, maxZeroRunMs, warmStart,
              inputLevelDBFS, noiseFloorDBFS, micMode, pasteVerified, pasteRetried, pasteRestoreDelayMs,
-             style, backtrackApplied, contextSnaps
+             style, backtrackApplied, contextSnaps, pasteModifierWaitMs, build
     }
 
     /// `decoder.userInfo` key: the raw bytes of the line being decoded. A line without an `id`
@@ -226,6 +231,7 @@ extension HistoryEntry {
         cleanupCandidate = try c.decodeIfPresent(String.self, forKey: .cleanupCandidate)
         cleanupSpanVerdicts = try c.decodeIfPresent([String: Int].self, forKey: .cleanupSpanVerdicts)
         cleanupModelMs = try c.decodeIfPresent(Double.self, forKey: .cleanupModelMs)
+        llmChangedWords = try c.decodeIfPresent(Bool.self, forKey: .llmChangedWords)
         snippetTrigger = try c.decodeIfPresent(String.self, forKey: .snippetTrigger)
         join = try c.decodeIfPresent(String.self, forKey: .join)
         rawWordCount = try c.decodeIfPresent(Int.self, forKey: .rawWordCount)
@@ -238,6 +244,8 @@ extension HistoryEntry {
         noiseFloorDBFS = try c.decodeIfPresent(Double.self, forKey: .noiseFloorDBFS)
         micMode = try c.decodeIfPresent(String.self, forKey: .micMode)
         pasteVerified = try c.decodeIfPresent(Bool.self, forKey: .pasteVerified)
+        pasteModifierWaitMs = try c.decodeIfPresent(Double.self, forKey: .pasteModifierWaitMs)
+        build = try c.decodeIfPresent(String.self, forKey: .build)
         pasteRetried = try c.decodeIfPresent(Bool.self, forKey: .pasteRetried)
         pasteRestoreDelayMs = try c.decodeIfPresent(Double.self, forKey: .pasteRestoreDelayMs)
         style = try c.decodeIfPresent(String.self, forKey: .style)

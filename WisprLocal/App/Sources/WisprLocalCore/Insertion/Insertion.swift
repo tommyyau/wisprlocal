@@ -211,6 +211,8 @@ public struct InsertReport: Sendable, Equatable {
     public var restoreDelay: Duration
     /// Time spent after the first Cmd-V (verification / retry) before `insert` returned.
     public var afterPost: Duration = .zero
+    /// Wall time spent waiting for physical modifiers before posting.
+    public var modifierWait: Duration = .zero
 }
 
 extension TextInserter {
@@ -344,15 +346,19 @@ public enum PasteKeystroke {
     }
 
     /// Physical modifier state right now (hardware ∪ session).
-    @MainActor public static func physicalModifiersHeld() -> Bool {
+    @MainActor public static func physicalModifiersHeld(ignoring: CGEventFlags = []) -> Bool {
         let f = CGEventSource.flagsState(.hidSystemState).union(CGEventSource.flagsState(.combinedSessionState))
-        return !f.intersection(conflictingModifiers).isEmpty
+        return conflictingModifiersHeld(f, ignoring: ignoring)
+    }
+
+    static func conflictingModifiersHeld(_ flags: CGEventFlags, ignoring: CGEventFlags) -> Bool {
+        !flags.intersection(conflictingModifiers.subtracting(ignoring)).isEmpty
     }
 }
 
 /// Pasteboard + synthesized Cmd-V (real keycode, `PasteKeystroke`).
 ///
-/// 1. Waits (≤ `maxModifierWait`) until 🌐 and every conflicting modifier is physically up.
+/// 1. Waits (≤ `maxModifierWait`) until 🌐 and every non-ignored conflicting modifier is physically up.
 /// 2. Writes the text, posts Cmd-V.
 /// 3. Verifies when it can (`PasteVerifying`, skipped for Electron): if the focused field is
 ///    readable and unchanged `verifyDelay` later, posts Cmd-V ONCE more, then checks again.
@@ -369,7 +375,7 @@ public final class PasteInserter: TextInserter {
     public var verifyDelay: Duration = .milliseconds(300)
     public var maxModifierWait: Duration = .milliseconds(1_500)
     /// 🌐 / modifiers physically held (the app also ORs in the Globe monitor's own state).
-    public var modifiersHeld: @MainActor () -> Bool
+    public var modifiersHeld: @MainActor (CGEventFlags) -> Bool
     public var target: @MainActor () -> PasteTarget?
     public var verifier: PasteVerifying?
     public var secureInputActive: @MainActor () -> Bool
@@ -385,7 +391,7 @@ public final class PasteInserter: TextInserter {
                 clock: PipelineClock = SystemPipelineClock(),
                 verifier: PasteVerifying? = nil,
                 target: (@MainActor () -> PasteTarget?)? = nil,
-                modifiersHeld: (@MainActor () -> Bool)? = nil) {
+                modifiersHeld: (@MainActor (CGEventFlags) -> Bool)? = nil) {
         self.pasteboard = pasteboard
         self.clock = clock
         self.restoreDelay = restoreDelay
@@ -397,7 +403,7 @@ public final class PasteInserter: TextInserter {
         self.postPaste = postPaste ?? { try PasteKeystroke.post(key: KeyboardLayoutMap.shared.pasteKeyCode) }
         if let target { self.target = target } else if live { self.target = { PasteTarget.frontmost() } } else { self.target = { nil } }
         if let modifiersHeld { self.modifiersHeld = modifiersHeld }
-        else if live { self.modifiersHeld = { PasteKeystroke.physicalModifiersHeld() } } else { self.modifiersHeld = { false } }
+        else if live { self.modifiersHeld = { PasteKeystroke.physicalModifiersHeld(ignoring: $0) } } else { self.modifiersHeld = { _ in false } }
         if live && verifier == nil { self.verifier = AXPasteVerifier() }
     }
 
@@ -432,7 +438,8 @@ public final class PasteInserter: TextInserter {
     }
 
     /// Gates belong to this call, including when queued behind another paste.
-    public func insert(_ text: String, prePostCheck: (@MainActor () throws -> Void)?) async throws {
+    public func insert(_ text: String, prePostCheck: (@MainActor () throws -> Void)?,
+                       ignoringModifiers: CGEventFlags = []) async throws {
         guard !text.isEmpty else { return }
         await acquireInsert()
         defer { releaseInsert() }
@@ -456,12 +463,15 @@ public final class PasteInserter: TextInserter {
 
         // Clean modifier state: wait for 🌐 (hands-free stop commits on key-DOWN) and any
         // modifier that would turn Cmd-V into something else.
-        let waitUntil = clock.now + maxModifierWait
-        while modifiersHeld(), clock.now < waitUntil {
+        let waitStart = clock.now
+        let waitUntil = waitStart + maxModifierWait
+        while modifiersHeld(ignoringModifiers), clock.now < waitUntil {
             if Task.isCancelled { throw abandon() }
             try? await clock.sleep(until: min(waitUntil, clock.now + .milliseconds(20)))
         }
         if Task.isCancelled { throw abandon() }
+
+        let modifierWait = clock.now - waitStart
 
         func checkGates() throws {
             try Task.checkCancellation()
@@ -511,7 +521,7 @@ public final class PasteInserter: TextInserter {
         }
         let delay = restoreDelay ?? PasteRestorePolicy.delay(textLength: text.count, electron: electron, verified: verified)
         lastPasteReport = InsertReport(postedAt: postedAt, verified: verified, retried: retried, restoreDelay: delay,
-                                       afterPost: clock.now - postedAt)
+                                       afterPost: clock.now - postedAt, modifierWait: modifierWait)
         scheduleRestore(snapshot, ourChange: ourChange, delay: delay)
     }
 
