@@ -133,10 +133,11 @@ import Foundation
         for path in ["readme.md", "WisprLocal/docs/DESIGN.md"] {
             texts.append((path, try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)))
         }
-        // The CHANGELOG's released sections are history; only "Unreleased" must match today's app.
+        // The CHANGELOG's older released sections are history; "Unreleased" and the newest release must match today's app.
         let changelog = try String(contentsOf: root.appendingPathComponent("CHANGELOG.md"), encoding: .utf8)
-        let unreleased = changelog.components(separatedBy: "\n## ").first { $0.hasPrefix("Unreleased") } ?? ""
-        texts.append(("CHANGELOG.md (Unreleased)", unreleased))
+        let sections = changelog.components(separatedBy: "\n## ").dropFirst()
+        let current = sections.filter { $0.hasPrefix("Unreleased") } + sections.filter { !$0.hasPrefix("Unreleased") }.prefix(1)
+        texts.append(("CHANGELOG.md (current sections)", current.joined(separator: "\n## ")))
         let sources = root.appendingPathComponent("WisprLocal/App/Sources")
         let e = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)
         while let url = e?.nextObject() as? URL {

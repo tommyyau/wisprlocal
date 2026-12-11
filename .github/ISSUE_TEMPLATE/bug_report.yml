@@ -29,7 +29,7 @@ body:
     attributes:
       label: WisprLocal version
       description: Menu bar icon › Help › About WisprLocal.
-      placeholder: "1.0.0"
+      placeholder: "1.0.1"
     validations:
       required: true
   - type: input

@@ -26,7 +26,7 @@ The earlier Python CLI and cloud prototype are not part of this repository.
 - `WisprLocal/App/Resources/` - icons and entitlements; `Sources/WisprLocal/Settings/` - Settings sections and rows.
 - `WisprLocal/App/Tests/WisprLocalCoreTests/Fixtures/` - test fixtures and provenance.
 - `.github/` - CI, issue templates, `pull_request_template.md` and security policy.
-- `WisprLocal/docs/` - INSTALL, DESIGN, REMOTE, ROADMAP, TEST_REPORT, RELEASE_NOTES_v1.0 and the dated licence audit.
+- `WisprLocal/docs/` - INSTALL, DESIGN, REMOTE, ROADMAP, TEST_REPORT, RELEASE_NOTES_v1.0, RELEASE_NOTES_v1.0.1 and the dated licence audit.
 - `ACKNOWLEDGEMENTS.md` - third-party credits (also rendered in-app).
 
 `WisprLocal/App/VERSION` is the single source of the app version. `scripts/model-manifest.sha256` defines what ships: `fetch_models.sh` verifies hashes, `build_app.sh` copies only manifest files, and `verify_bundle.sh` checks the bundle strictly.

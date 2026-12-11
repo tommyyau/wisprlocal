@@ -4,6 +4,12 @@ All notable changes to WisprLocal are recorded here. The format follows [Keep a 
 
 ## Unreleased
 
+## 1.0.1 — 2026-12-11
+
+- Add Verbatim, Light (default) and Medium local cleanup with additive settings migration, conservative stutter/spoken-punctuation/backtrack rules, and bounded on-device Apple Intelligence semantic cleanup. Light accepts validated deletions; Medium can also insert articles. Preserve numbers and dictionary/context spellings, retain token spellings, and fall back to rules on rejection or model failure. Add a repository-authored golden corpus and opt-in `WISPRLOCAL_SMART_CLEANUP_BENCH=1` benchmark.
+
+- Add shared deletion protection for negation/modality/scope and vocabulary; render original tokens with deterministic casing, punctuation and breaks. Fix screen-hint casing, deterministic spoken punctuation, clause discard and placement restarts. The current Phase A projection design is described under 1.0.1.
+
 - On-device AI cleanup runs only when the rule-based text is under 50 words and still contains an immediate repeated phrase or an explicit retraction such as “I mean”, “or rather”, “no wait” or “scratch that”. Otherwise the app uses the rule-based text with no model wait.
 
 - Paste immediately when Shift is the only modifier held for auto-send. Keep the existing wait (up to 1.5 s) for Globe/Fn, Control and Option.
@@ -34,10 +40,6 @@ All notable changes to WisprLocal are recorded here. The format follows [Keep a 
 - Keep Background noise reduction warm under the existing readiness settings (Ready for 60 s after dictating or Always on), with the orange mic dot during that time. Preserve privacy drops, memory-only pre-roll zeroing and raw Bluetooth readiness and the Bluetooth exclusion with noise reduction on. Update Settings help and FAQ, and benchmark the production VP readiness window.
 
 ## 1.0.0 — source code only
-
-- Add shared deletion protection for negation/modality/scope and vocabulary; render original tokens with deterministic casing, punctuation and breaks. Fix screen-hint casing, deterministic spoken punctuation, clause discard and placement restarts. The current Phase A projection design is described under Unreleased.
-
-- Add Verbatim, Light (default) and Medium local cleanup with additive settings migration, conservative stutter/spoken-punctuation/backtrack rules, and bounded on-device Apple Intelligence semantic cleanup. Light accepts validated deletions; Medium can also insert articles. Preserve numbers and dictionary/context spellings, retain token spellings, and fall back to rules on rejection or model failure. Add a repository-authored golden corpus and opt-in `WISPRLOCAL_SMART_CLEANUP_BENCH=1` benchmark.
 
 - History, Home and search stay fast as history grows: newest entries load first, older days page in as you scroll, and new dictations update the screens without re-reading the file.
 
